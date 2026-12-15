@@ -8,6 +8,12 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-archivo, ui-sans-serif), sans-serif;
+  --color-paper: var(--paper);
+  --color-thread: var(--thread);
+  --color-deep: var(--deep);
+  --color-mist: var(--mist);
+  --color-slate-ink: var(--slate-ink);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -44,6 +50,12 @@
 }
 
 :root {
+  /* Ana sayfa hikâyesi: logodaki koyu arduvaz ve camgöbeği ok */
+  --paper: #eef2f3;
+  --mist: #d9eef2;
+  --deep: #242b34;
+  --slate-ink: #2c343e;
+  --thread: #2fa9bf;
   --radius: 0.625rem;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
@@ -79,6 +91,11 @@
 }
 
 .dark {
+  --paper: #13171c;
+  --mist: #10252a;
+  --deep: #0c1014;
+  --slate-ink: #e8eef0;
+  --thread: #6ac5d5;
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.205 0 0);
@@ -119,4 +136,271 @@
   body {
     @apply bg-background text-foreground;
   }
+}
+
+
+/* Boş durum panosu (dashboard): henüz kurulmamış proje; görevler iplikten doğup şeritlerde akar */
+.eb-scene {
+  --x: 0.875rem; /* proje simgesinin, iplik düğümünün ve kart noktasının ortak yatay ekseni */
+  --todo: color-mix(in srgb, currentColor 26%, transparent);
+  --done: rgb(16 185 129);
+  width: min(22rem, 88vw);
+  perspective: 1100px;
+  cursor: pointer;
+  padding: 1rem 0;
+}
+.eb-tilt {
+  transform-style: preserve-3d;
+  transform: rotateX(20deg) rotateY(-12deg);
+  transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.eb-scene:hover .eb-tilt {
+  transform: rotateX(9deg) rotateY(-4deg);
+}
+.eb-board {
+  transform-style: preserve-3d;
+  border-radius: 0.9rem;
+  border: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+  background: color-mix(in srgb, currentColor 2.5%, var(--card));
+  box-shadow: 0 24px 48px -24px rgb(0 0 0 / 0.25);
+  padding: 0.75rem;
+  text-align: left;
+}
+.eb-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px dashed color-mix(in srgb, currentColor 14%, transparent);
+}
+.eb-avatar {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  width: calc(var(--x) * 2);
+  height: calc(var(--x) * 2);
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.5rem;
+  border: 1.5px dashed var(--thread);
+  color: var(--thread);
+  background: color-mix(in srgb, var(--thread) 10%, var(--card));
+  transition: background-color 0.3s, color 0.3s, border-style 0.3s;
+}
+.eb-scene:hover .eb-avatar {
+  border-style: solid;
+  background: var(--thread);
+  color: var(--card);
+}
+.eb-bar {
+  display: block;
+  height: 0.3rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+.eb-bar-faint {
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+.eb-seat {
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 999px;
+  border: 1.5px dashed color-mix(in srgb, currentColor 28%, transparent);
+  background: color-mix(in srgb, currentColor 2.5%, var(--card));
+}
+.eb-lanes {
+  --row-top: 1.85rem;
+  --row: 2.5rem;
+  position: relative;
+  transform-style: preserve-3d;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  height: calc(var(--row-top) + 3 * var(--row));
+  margin-top: 0.5rem;
+}
+.eb-lane {
+  position: relative;
+}
+.eb-lane + .eb-lane {
+  border-left: 1px dashed color-mix(in srgb, currentColor 12%, transparent);
+}
+.eb-lane-label {
+  position: absolute;
+  left: calc(var(--x) - 0.1875rem);
+  top: 0.4rem;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  max-width: calc(100% - var(--x));
+  white-space: nowrap;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+.eb-dot {
+  width: 0.375rem;
+  height: 0.375rem;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: var(--todo);
+}
+.eb-dot-todo {
+  background: var(--card);
+  box-shadow: inset 0 0 0 1.5px var(--thread);
+}
+.eb-dot-doing {
+  background: var(--thread);
+}
+.eb-dot-done {
+  background: var(--done);
+}
+.eb-slot {
+  position: absolute;
+  left: 0.4rem;
+  right: 0.4rem;
+  height: 2rem;
+  border-radius: 0.45rem;
+  border: 1px dashed color-mix(in srgb, currentColor 13%, transparent);
+}
+/* İplik: proje simgesinden Yapılacak düğümüne, oradan ilk kartın noktasına iner */
+.eb-thread {
+  position: absolute;
+  left: calc(var(--x) - 1px);
+  top: calc(-1.15rem - 1px);
+  width: 2px;
+  height: calc(1.15rem + 1px + 0.85rem);
+  background: repeating-linear-gradient(to bottom, var(--thread) 0 5px, transparent 5px 9px);
+  opacity: 0.9;
+}
+.eb-card {
+  --lane: 0;
+  position: absolute;
+  top: calc(var(--row-top) + var(--r) * var(--row));
+  left: calc(var(--lane) * 33.333%);
+  width: calc(33.333% - 0.8rem);
+  height: 2rem;
+  margin-left: 0.4rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0 0.45rem 0 calc(var(--x) - 0.4rem - 0.1875rem);
+  border-radius: 0.45rem;
+  border: 1px solid var(--todo);
+  background: var(--card);
+  box-shadow: 0 4px 10px -4px rgb(0 0 0 / 0.18);
+}
+.eb-card[data-lane="1"] { --lane: 1; border-color: var(--thread); }
+.eb-card[data-lane="2"] { --lane: 2; border-color: color-mix(in srgb, var(--done) 80%, transparent); }
+.eb-card-dot {
+  width: 0.375rem;
+  height: 0.375rem;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: var(--todo);
+}
+.eb-card[data-lane="1"] .eb-card-dot { background: var(--thread); }
+.eb-card[data-lane="2"] .eb-card-dot { background: var(--done); }
+.eb-check {
+  display: flex;
+  width: 0.9rem;
+  height: 0.9rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--done);
+  color: #fff;
+  opacity: 0;
+  scale: 0.4;
+}
+.eb-card[data-lane="2"] .eb-check { opacity: 1; scale: 1; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .eb-tilt {
+    animation: eb-bob 6s ease-in-out infinite;
+  }
+  .eb-avatar {
+    animation: eb-pulse 2.4s ease-out infinite;
+  }
+  .eb-thread {
+    animation: eb-thread-flow 0.9s linear infinite;
+  }
+  .eb-card,
+  .eb-card-dot,
+  .eb-check {
+    animation-duration: 9s;
+    animation-iteration-count: infinite;
+    animation-fill-mode: both;
+  }
+  .eb-card {
+    animation-name: eb-flow;
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  .eb-card-dot {
+    animation-name: eb-dot-flow;
+  }
+  .eb-check {
+    animation-name: eb-check-pop;
+  }
+  .eb-scene:hover .eb-card {
+    animation-play-state: paused;
+  }
+  .eb-scene:hover .eb-card-dot,
+  .eb-scene:hover .eb-check {
+    animation-play-state: paused;
+  }
+}
+@keyframes eb-bob {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -6px; }
+}
+@keyframes eb-pulse {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--thread) 45%, transparent); }
+  70%, 100% { box-shadow: 0 0 0 8px transparent; }
+}
+@keyframes eb-thread-flow {
+  from { background-position: 0 0; }
+  to { background-position: 0 9px; }
+}
+/* Kart: iplikten düşer, Yapılacak -> Devam -> Tamamlandı akar, söner */
+@keyframes eb-flow {
+  0% {
+    left: 0%;
+    opacity: 0;
+    translate: 0 -1.6rem 0;
+    scale: 0.6;
+    border-color: var(--thread);
+    box-shadow: 0 4px 10px -4px rgb(0 0 0 / 0.18);
+  }
+  8% { opacity: 1; translate: 0 0 0; scale: 1; }
+  12% { border-color: var(--todo); }
+  27% { left: 0%; translate: 0 0 0; border-color: var(--todo); box-shadow: 0 4px 10px -4px rgb(0 0 0 / 0.18); }
+  33% { translate: 0 -0.35rem 28px; box-shadow: 0 18px 26px -10px rgb(0 0 0 / 0.3); }
+  39% { left: 33.333%; translate: 0 0 0; border-color: var(--thread); box-shadow: 0 4px 10px -4px rgb(0 0 0 / 0.18); }
+  58% { left: 33.333%; translate: 0 0 0; border-color: var(--thread); box-shadow: 0 4px 10px -4px rgb(0 0 0 / 0.18); }
+  64% { translate: 0 -0.35rem 28px; box-shadow: 0 18px 26px -10px rgb(0 0 0 / 0.3); }
+  70% { left: 66.666%; translate: 0 0 0; border-color: color-mix(in srgb, var(--done) 80%, transparent); box-shadow: 0 4px 10px -4px rgb(0 0 0 / 0.18); }
+  90% { opacity: 1; translate: 0 0 0; }
+  97%, 100% {
+    left: 66.666%;
+    opacity: 0;
+    translate: 0 0.4rem 0;
+    scale: 1;
+    border-color: color-mix(in srgb, var(--done) 80%, transparent);
+    box-shadow: 0 4px 10px -4px rgb(0 0 0 / 0.18);
+  }
+}
+@keyframes eb-dot-flow {
+  0%, 12% { background: var(--thread); }
+  18%, 30% { background: var(--todo); }
+  36%, 61% { background: var(--thread); }
+  67%, 100% { background: var(--done); }
+}
+@keyframes eb-check-pop {
+  0%, 68% { opacity: 0; scale: 0.4; }
+  73% { opacity: 1; scale: 1.15; }
+  77%, 100% { opacity: 1; scale: 1; }
 }
