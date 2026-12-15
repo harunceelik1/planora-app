@@ -28,7 +28,12 @@ export async function GET() {
         jobTitle: true,
         location: true,
         phone: true,
+        bio: true,
+        emailReminders: true,
+        timezone: true,
+        emailVerified: true,
         birthdate: true,
+        locale: true,
         password: true, // Şifre var mı kontrolü için çekiyoruz, sonra sileceğiz
         // 👇 FAVORİLER KISMI (DÜZELTİLDİ)
         favoriteProjects: {
