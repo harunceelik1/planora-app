@@ -3,7 +3,7 @@
 import * as React from "react";
 import useSWR from "swr";
 import { Link, usePathname, useRouter } from "@/i18n/routing";
-import { cn, getInitials } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
   ChevronDown,
@@ -23,7 +23,8 @@ import { ROUTES } from "@/constants/routest";
 import { useTranslations } from "next-intl";
 import { Spinner } from "@/components/ui/spinner";
 import { Project } from "@/types/project";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { ProjectAvatar } from "@/components/project-icon";
+import { BrandMark } from "@/components/brand-mark";
 
 /* ─── Fetcher ─────────────────────────────────────────────────────────── */
 const fetcher = async (url: string) => {
@@ -104,12 +105,13 @@ function ProjectLink({
           collapsed && "justify-center px-2",
         )}
       >
-        <Avatar className="h-6 w-6 shrink-0 rounded-lg border border-border/80">
-          <AvatarImage src={project.image} alt={project.projectName} />
-          <AvatarFallback className="rounded-lg bg-muted text-[9px] font-bold uppercase text-muted-foreground">
-            {getInitials(project.projectName, "").slice(0, 1)}
-          </AvatarFallback>
-        </Avatar>
+        <ProjectAvatar
+          image={project.image}
+          icon={project.icon}
+          color={project.color}
+          name={project.projectName}
+          size="xs"
+        />
         {!collapsed && (
           <div className="min-w-0 flex-1">
             <div className="truncate text-[13px] font-medium leading-none mb-0.5">
@@ -259,19 +261,7 @@ export function Sidebar() {
             className="flex items-center gap-2.5 rounded-xl outline-none ring-offset-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             aria-label="Planora"
           >
-            {/* Logomark */}
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-primary shadow-xs text-primary-foreground">
-              <span className="text-[11px] font-black tracking-[0.18em]">
-                P
-              </span>
-            </div>
-            {!collapsed && (
-              <div className="leading-none text-left">
-                <div className="text-[14px] font-bold text-foreground">
-                  Planora
-                </div>
-              </div>
-            )}
+            <BrandMark withName={!collapsed} />
           </button>
 
           {/* Collapse toggle — only visible when expanded */}

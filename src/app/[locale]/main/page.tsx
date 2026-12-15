@@ -1,9 +1,9 @@
-import ProjectInitialization from "@/features/components/project/project-initialization";
+import DashboardView from "@/features/components/dashboard/dashboard-view";
 
 export default function Home() {
   return (
     <main>
-      <ProjectInitialization />
+      <DashboardView />
     </main>
   );
 }
