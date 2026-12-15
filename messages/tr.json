@@ -1,35 +1,169 @@
 {
   "HomePage": {
-    "heroTitle": "Planla Ve Yönet",
-    "heroDescription": "Planora, projelerini hızla planlamanı, verimli bir şekilde yönetmeni ve ekibinle kesintisiz iş birliği yapmanı sağlayan hepsi bir arada bir platformdur.",
-    "getStarted": "Hemen Başlayın",
+    "heroTitle": "Küçük ekipler için proje planlama",
+    "heroDescription": "Sprintleri planla, görevleri ekibe dağıt ve işlerin hangi tarihte biteceğini zaman çizelgesinde gör. Hepsi tek yerde.",
+    "createAccount": "Hesap oluştur",
+    "signIn": "Giriş yap",
     "features": {
       "timeline": {
-        "title": "Zaman Çizelgesi",
-        "subTitle": "Projelerinizi Vaktinde Teslim Edin",
-        "shortDesc": "Gantt şemaları ile her görevin başlangıç ve bitişini görsel olarak planlayın.",
-        "longDesc": "Planora'nın gelişmiş Zaman Çizelgesi aracı, projelerinizi A'dan Z'ye görselleştirmenizi sağlar. Kritik yolu kolayca belirleyerek darboğazları önleyin."
+        "name": "Zaman çizelgesi",
+        "text": "İşlerin ne zaman biteceğini gör"
       },
-      "tasks": {
-        "title": "Görev Yönetimi",
-        "subTitle": "Her Görevi Kontrol Altında Tutun",
-        "shortDesc": "Kanban, liste ve takvim görünümleriyle tüm görevlerinizi farklı açılardan kontrol edin.",
-        "longDesc": "Proje ihtiyaçlarınıza göre Kanban panoları, liste veya takvim görünümleri arasında anında geçiş yapın."
+      "scope": {
+        "name": "Kapsam",
+        "text": "Neyin içeride olduğu net kalsın"
       },
-      "account": {
-        "title": "Hesap Yönetimi",
-        "subTitle": "Google veya Manuel Giriş",
-        "shortDesc": "Hızlı başlangıç için Google ile tek tıkla giriş veya geleneksel e-posta ile kayıt.",
-        "longDesc": "Hesap Yönetimi modülü, size iki esnek giriş seçeneği sunar: Google hesabınızla anında giriş yapabilir ya da e-posta ile kayıt olabilirsiniz."
+      "board": {
+        "name": "Pano",
+        "text": "Her görevi durumuna göre takip et"
+      },
+      "team": {
+        "name": "Ekip",
+        "text": "Herkes kendi işini günceller"
       }
- 
     },
-    "buttons": {
-      "moreInfo": "Daha Fazla Bilgi",
-      "googleLogin": "Google İle Giriş",
-      "quickStart": "Hızlı başlangıç",
-      "register": "Kayıt",
-      "emailPassword": "E-posta & Parola"
+    "timeline": {
+      "today": "Bugün",
+      "sprint": "Sprint 2",
+      "t1": "Fiyat sayfası",
+      "t2": "Duyuru e-postası",
+      "t3": "Mağaza görselleri",
+      "t4": "Sürüm notları",
+      "range": "{start} - {end}",
+      "done": "Tamamlandı",
+      "inProgress": "%{percent} tamam",
+      "planned": "Planlandı",
+      "overall": "tamamlandı"
+    },
+    "roles": {
+      "title": "Herkes kendi işini yapar",
+      "description": "Sprintleri proje sahibi ve yöneticiler yönetir. Üyeler kendilerine atanan görevleri günceller.",
+      "owner": "Sahip",
+      "ownerText": "Projeyi ve ekibi yönetir.",
+      "admin": "Yönetici",
+      "adminText": "Sprint açar, başlatır, bitirir.",
+      "member": "Üye",
+      "memberText": "Kendi görevlerini günceller."
+    },
+    "close": {
+      "title": "Sıradaki büyük plan senin.",
+      "google": "Google ile devam et",
+      "email": "E-posta ile kayıt ol"
+    },
+    "story": {
+      "heading": "Bir iş, üç adımda tarihe oturur",
+      "s1": {
+        "title": "Backlog'a yaz",
+        "text": "Aklındaki her işi önce backlog'a ekle. Henüz tarih ya da sıra düşünme."
+      },
+      "s2": {
+        "title": "Sprinte al",
+        "text": "İşleri sürükleyip sprinte bırak, önceliklerini belirle ve sprinti başlat."
+      },
+      "s3": {
+        "title": "Zaman çizelgesinde gör",
+        "text": "Sprintteki işler tarihleriyle çizelgeye oturur. Tarihi buradan da değiştirebilirsin."
+      },
+      "backlog": "Backlog",
+      "sprint": "Sprint 2",
+      "active": "Aktif",
+      "step": "Adım",
+      "i1": "Fiyat sayfası",
+      "i2": "Duyuru e-postası",
+      "i3": "Sürüm notları",
+      "p": {
+        "MEDIUM": "MEDIUM",
+        "HIGH": "HIGH",
+        "LOW": "LOW"
+      }
+    },
+    "faq": {
+      "heading": "Sık sorulanlar",
+      "q1": {
+        "q": "Kimler kullanabilir?",
+        "a": "Küçük ekipler için tasarlandı. Bir proje açar, ekip arkadaşlarını e-postayla davet edersin."
+      },
+      "q2": {
+        "q": "Nasıl giriş yapılır?",
+        "a": "Google hesabınla ya da e-posta ve şifreyle. E-posta ile kayıtta adresini doğrulaman gerekir."
+      },
+      "q3": {
+        "q": "Sprintleri kim yönetir?",
+        "a": "Proje sahibi ve yöneticiler sprint açar, başlatır ve bitirir. Üyeler kendilerine atanan görevleri günceller."
+      },
+      "q4": {
+        "q": "Yapay zekâ ne yapıyor?",
+        "a": "Görev eklerken büyük bir işi daha küçük alt görevlere bölmeni önerir."
+      },
+      "q5": {
+        "q": "Hangi dillerde var?",
+        "a": "Türkçe ve İngilizce. Açık ve koyu tema arasında geçiş yapabilirsin."
+      }
+    },
+    "flow": {
+      "heading": "Sprint ilerledikçe işler şeritler arasında akar",
+      "text": "Kartlar Yapılacak şeridinden Devam ediyor şeridine, oradan Tamamlandı şeridine geçer. Kaç işin hangi aşamada olduğunu her an bir bakışta görürsün.",
+      "lanes": {
+        "todo": "Yapılacak",
+        "doing": "Devam ediyor",
+        "done": "Tamamlandı"
+      },
+      "complete": "Sprint tamamlandı",
+      "c1": "Fiyat sayfası",
+      "c2": "Duyuru e-postası",
+      "c3": "Mağaza görselleri",
+      "c4": "Sürüm notları",
+      "c5": "Giriş akışı",
+      "c6": "Arama"
+    },
+    "hero": {
+      "tagline": "Küçük ekipler için proje planlama",
+      "left": "Büyük plan,",
+      "right": "küçük adımlar.",
+      "text": "Büyük işi alt görevlere böl, sprinte al, ekibinle tarihine yetiştir.",
+      "epic": "Yeni sürüm lansmanı",
+      "epicMeta": "4 alt görev",
+      "ai": "Yapay zekâ 4 alt görev önerdi",
+      "s1": "Fiyat sayfası",
+      "s2": "Duyuru e-postası",
+      "s3": "Mağaza görselleri",
+      "s4": "Sürüm notları",
+      "scroll": "Hikâyeyi kaydır"
+    },
+    "band": [
+      "Backlog",
+      "Sprint",
+      "Pano",
+      "Zaman çizelgesi",
+      "Ekip"
+    ],
+    "timelineChapter": {
+      "heading": "Lansmanın hangi gün biteceğini gör",
+      "text": "Alt görevler tarihleriyle çizelgeye oturur. Devam eden işler ilerledikçe çubuklar dolar; bugünün çizgisi neredeysen orayı gösterir."
+    },
+    "steps": {
+      "heading": "İlk sprintine dört adımda başla",
+      "text": "Kurulum yok, eğitim yok. Bir proje aç, ekibini çağır, işler akmaya başlasın.",
+      "s1": {
+        "title": "Proje aç",
+        "text": "Bir ad ve kısa bir açıklama yeter.",
+        "chip": "Lansman 2.0"
+      },
+      "s2": {
+        "title": "Ekibini davet et",
+        "text": "Ekip arkadaşlarına e-postayla davet gönder, rollerini sen seç.",
+        "chip": "3 davet gönderildi"
+      },
+      "s3": {
+        "title": "Sprinti planla",
+        "text": "Backlog'dan işleri seç, tarihleri ver, sprinti başlat.",
+        "chip": "Sprint 2 başladı"
+      },
+      "s4": {
+        "title": "Takip et",
+        "text": "Panoda kartları ilerlet, çizelgede gidişatı izle.",
+        "chip": "%68 tamamlandı"
+      }
     }
   },
   "Navbar": {
@@ -57,29 +191,31 @@
   },
   "Auth": {
     "SignIn": {
-      "title": "Planora'ya Giriş Yap",
+      "title": "Planora'ya Giriş Yapın",
       "description": "Tekrar hoş geldiniz! Devam etmek için lütfen giriş yapın."
     },
     "SignUp": {
-      "title": "Hesabını Oluştur",
+      "title": "Hesabınızı Oluşturun",
       "description": "Hoş geldiniz! Başlamak için lütfen bilgileri doldurun."
     },
     "labels": {
-      "name": "İsim",
+      "name": "Ad",
       "email": "E-posta adresi",
       "password": "Şifre"
     },
     "placeholders": {
-      "name": "İsminiz",
+      "name": "Adınız",
       "email": "E-posta adresinizi girin",
       "password": "Şifre"
     },
     "buttons": {
-      "googleSignIn": "Google İle Giriş Yap",
-      "googleSignUp": "Google İle Kayıt Ol",
+      "googleSignIn": "Google ile Giriş Yap",
+      "googleSignUp": "Google ile Kayıt Ol",
       "signIn": "Giriş Yap",
       "signUp": "Kayıt Ol",
-      "or": "YA DA"
+      "or": "VEYA",
+      "githubSignIn": "GitHub ile Giriş Yap",
+      "githubSignUp": "GitHub ile Kayıt Ol"
     },
     "aria": {
       "showPassword": "Şifreyi göster",
@@ -92,12 +228,12 @@
       "signIn": "Giriş Yap"
     },
     "Verification": {
-      "title": "E-postanı Kontrol Et",
-      "description": "<bold>{email}</bold> adresine gelen kodu gir.",
+      "title": "E-postanızı Kontrol Edin",
+      "description": "<bold>{email}</bold> adresine gönderilen kodu girin.",
       "verifyBtn": "Doğrula",
       "noCode": "Kod gelmedi mi?",
       "resendBtn": "Tekrar Gönder",
-      "resendTimer": "tekrar gönder ({time}s)",
+      "resendTimer": "Tekrar gönder ({time}s)",
       "success": "Hesabınız doğrulandı! Lütfen giriş yapın.",
       "resendSuccess": "Yeni kod gönderildi!",
       "errors": {
@@ -108,16 +244,19 @@
     },
     "Form": {
       "validation": {
-        "password": "Şifre en az 6 karakter olmalı, en az 1 büyük harf ve 1 sayı içermeli"
+        "password": "Şifre en az 6 karakter olmalı; 1 büyük harf, 1 küçük harf ve 1 rakam içermeli"
       },
       "success": {
         "signIn": "Giriş başarılı!",
-        "signUp": "Kayıt başarılı! Lütfen mailinize gelen kodu giriniz."
+        "signUp": "Kayıt başarılı! Lütfen e-postanıza gönderilen kodu girin."
       },
       "errors": {
         "signUpDefault": "Kayıt sırasında bir hata oluştu",
         "unexpected": "Beklenmeyen bir hata oluştu",
-        "signInFailed": "E-posta veya şifre hatalı"
+        "signInFailed": "E-posta veya şifre hatalı",
+        "oauthDenied": "Giriş engellendi. GitHub kullandıysan, GitHub'daki birincil e-posta adresinin doğrulanmış olduğundan emin ol.",
+        "oauthFailed": "Giriş başarısız oldu. Lütfen tekrar dene.",
+        "oauthSetup": "Bu giriş yöntemi sunucuda henüz kurulu değil. Başka bir yöntem dene ya da yöneticiyle iletişime geç."
       }
     }
   },
@@ -165,7 +304,7 @@
     "tabs": {
       "overview": "Özet",
       "timeline": "Zaman Çizelgesi",
-      "backlog": "Kapsam (Backlog)",
+      "backlog": "Kapsam",
       "board": "Pano",
       "team": "Takım",
       "calendar": "Takvim",
@@ -240,7 +379,10 @@
       },
       "toast": {
         "sprintCompleted": "Sprint başarıyla tamamlandı.",
-        "sprintCompleteFailed": "Sprint tamamlanamadı."
+        "sprintCompleteFailed": "Sprint tamamlanamadı.",
+        "sprintCreated": "{name} oluşturuldu.",
+        "sprintCreateFailed": "Sprint oluşturulamadı.",
+        "moveFailed": "Görev taşınamadı."
       },
       "modal": {
         "title": {
@@ -282,15 +424,24 @@
         "success": "{count} görev silindi.",
         "failed": "Toplu silme başarısız oldu.",
         "selected": "{count} öğe seçildi"
-      }
-      ,
+      },
       "sprintDelete": {
         "title": "Sprinti Sil",
         "description": "<strong>{sprintName}</strong> sprintini silmek istediğinize emin misiniz? Sprintteki tüm görevler backloga taşınacaktır.",
         "delete": "Sprinti Sil",
         "success": "Sprint silindi.",
         "failed": "Sprint silinemedi."
-      }
+      },
+      "permissions": {
+        "manageSprints": "Sprintleri yalnızca proje sahibi ve yöneticiler oluşturup yönetebilir."
+      },
+      "overview": {
+        "active": "Aktif sprint",
+        "planned": "Planlanan sprint",
+        "backlogTasks": "Backlog görevi",
+        "backlogPoints": "Backlog puanı"
+      },
+      "points": "puan"
     },
     "views": {
       "overview": {
@@ -310,22 +461,71 @@
         "noJobTitle": "Pozisyon bilgisi yok",
         "noLocation": "Konum belirtilmemiş",
         "emailMissing": "E-posta bilgisi yok",
-        "unknown": "Bilinmiyor"
+        "unknown": "Bilinmiyor",
+        "searchPlaceholder": "Kişi ara",
+        "filterAll": "Tümü",
+        "openTasks": "{count, plural, =0 {Açık görev yok} other {# açık görev}}",
+        "noOpenTasks": "Şu an açık görevi yok.",
+        "noResults": "Aramanla eşleşen kimse yok."
       },
       "timeline": {
-        "title": "Zaman Çizelgesi",
-        "description": "Sprint ve görev tarihlerini tek akışta izleyin.",
-        "emptyTitle": "Henüz zaman çizelgesine eklenecek tarihli öğe yok",
-        "emptyDescription": "Görevlere teslim tarihi eklediğinizde veya sprintlere başlangıç ve bitiş tarihi verdiğinizde proje akışı burada görünecek.",
-        "sprintLane": "Sprint Takvimi",
-        "sprintSchedule": "Sprint takvimi",
-        "assigneeLabel": "Atanan",
-        "dueLabel": "Teslim: {date}",
-        "summary": {
-          "range": "Zaman Aralığı",
-          "datedIssues": "Tarihli Görevler",
-          "sprints": "Planlı Sprintler"
-        }
+        "emptyTitle": "Zaman çizelgesinde gösterilecek tarihli görev yok",
+        "emptyDescription": "Bir görevi açıp başlangıç ve bitiş tarihi ekleyin; görev burada çubuk olarak görünür. Tarihli sprintler de burada listelenir.",
+        "noResults": "Aramayla eşleşen tarihli görev yok.",
+        "today": "Bugün",
+        "previous": "Önceki",
+        "next": "Sonraki",
+        "zoom": {
+          "label": "Yakınlaştırma",
+          "2w": "2 Hafta",
+          "1m": "1 Ay",
+          "3m": "3 Ay"
+        },
+        "groupBy": {
+          "label": "Grupla",
+          "sprint": "Sprint",
+          "assignee": "Kişi",
+          "status": "Durum"
+        },
+        "searchPlaceholder": "Görev ara…",
+        "issueColumn": "Görev",
+        "week": "H{week}",
+        "noSprint": "Sprint dışı",
+        "unassigned": "Atanmamış",
+        "unscheduled": {
+          "button": "Tarihsiz ({count})",
+          "title": "Tarihi olmayan görevler",
+          "hint": "Zaman çizelgesinde görünmesi için görevi açıp tarih ekleyin.",
+          "empty": "Tüm görevlerin tarihi var."
+        },
+        "status": {
+          "TODO": "Yapılacak",
+          "IN_PROGRESS": "Devam ediyor",
+          "DONE": "Tamamlandı",
+          "CANCELLED": "İptal edildi"
+        },
+        "priority": {
+          "LOW": "Düşük",
+          "MEDIUM": "Orta",
+          "HIGH": "Yüksek",
+          "HIGHEST": "Acil"
+        },
+        "legend": {
+          "dueOnly": "Sadece bitiş tarihi",
+          "startOnly": "Sadece başlangıç tarihi",
+          "overdue": "Gecikmiş"
+        },
+        "tooltip": {
+          "duration": "{count, plural, one {# gün} other {# gün}}",
+          "assignee": "Atanan",
+          "priority": "Öncelik",
+          "status": "Durum",
+          "dates": "Tarih"
+        },
+        "range": "{start} – {end}",
+        "itemCount": "{count, plural, one {# görev} other {# görev}}",
+        "keyboardHint": "Klavye: satırı seçip Shift + ←/→ ile görevi kaydırın, Shift + Ctrl + ←/→ ile bitiş tarihini değiştirin.",
+        "rescheduled": "{key} yeni tarih: {dates}"
       },
       "board": {
         "title": "Kanban Panosu",
@@ -369,7 +569,13 @@
         },
         "noActiveSprintTitle": "Aktif sprint bulunamadı",
         "noActiveSprintDescription": "Görevleri panoda görmek için bir sprint başlatın.",
-        "noSprintDate": "Sprint için tarih bilgisi yok"
+        "noSprintDate": "Sprint için tarih bilgisi yok",
+        "overdueDays": "{count} gün gecikti",
+        "daysLeft": "{count} gün kaldı",
+        "points": "{count} puan",
+        "dropHere": "Buraya bırak",
+        "doneRatio": "{done}/{total} görev tamamlandı",
+        "pointsRatio": "{done}/{total} puan"
       },
       "calendar": {
         "title": "Takvim",
@@ -391,12 +597,29 @@
         "tasksArchived": "Arşivlenen görevler",
         "doneTasks": "Tamamlanan görevler",
         "empty": "Arşivde görev bulunmuyor.",
-        "goalLabel": "Hedef"
+        "goalLabel": "Hedef",
+        "statSprints": "Tamamlanan sprint",
+        "statDone": "Biten görev",
+        "statCompletion": "Tamamlanma",
+        "searchPlaceholder": "Sprint ara",
+        "noResults": "Aramanla eşleşen sprint yok.",
+        "noTasks": "Bu sprintte görev yoktu.",
+        "noDates": "Tarih ayarlanmadı",
+        "unknownMonth": "Tarihsiz",
+        "emptyTitle": "Henüz tamamlanan sprint yok",
+        "emptyDescription": "Biten sprintler burada görünecek."
+      },
+      "taskStatus": {
+        "TODO": "Yapılacak",
+        "IN_PROGRESS": "Devam ediyor",
+        "DONE": "Tamamlandı",
+        "CANCELLED": "İptal edildi"
       }
     },
     "error": {
       "notFound": "Proje bulunamadı"
-    }
+    },
+    "joinSuccess": "Katılma başarılı! Artık bu projeye erişebiliyorsun."
   },
   "CreateProject": {
     "nav": {
@@ -412,7 +635,12 @@
       "keyLabel": "Anahtar",
       "requiredNote": "Gerekli alanlar yıldız işaretiyle belirtilmiştir",
       "cancelButton": "İptal",
-      "createButton": "Proje Oluştur"
+      "createButton": "Proje Oluştur",
+      "iconLabel": "Proje ikonu",
+      "iconHint": "Bir ikon ve renk seç ya da resim yükle.",
+      "keyPlaceholder": "PLAN",
+      "keyHint": "Görev kodlarında kullanılır, örn. {example}. Yalnızca harf ve rakam.",
+      "creating": "Oluşturuluyor…"
     },
     "popover": {
       "title": "Proje Anahtarı Nedir?",
@@ -420,7 +648,9 @@
     },
     "errors": {
       "nameRequired": "Yeni Projeniz için bir ad girmeniz gerekmektedir.",
-      "keyRequired": "Alanınızın bir anahtarı olması gerekir."
+      "keyRequired": "Alanınızın bir anahtarı olması gerekir.",
+      "keyInvalid": "2–10 karakter olmalı, yalnızca harf ve rakam içerebilir.",
+      "keyTaken": "Bu anahtar zaten kullanılıyor. Başka bir tane deneyin."
     },
     "preview": {
       "defaultName": "Proje Adı",
@@ -465,25 +695,36 @@
       "title": "Şifreni Güncelle",
       "labels": {
         "newPassword": "Yeni Şifre",
-        "confirmPassword": "Şifreyi Onaylayın"
+        "confirmPassword": "Şifreyi Onaylayın",
+        "currentPassword": "Mevcut Şifre"
       },
       "errors": {
         "minLength": "Şifreniz en az 8 karakter içermelidir.",
-        "mismatch": "Şifreler eşleşmiyor."
+        "mismatch": "Şifreler eşleşmiyor.",
+        "required": "Bu alan zorunludur.",
+        "wrongCurrentPassword": "Mevcut şifre yanlış.",
+        "sameAsCurrent": "Yeni şifre mevcut şifreyle aynı olamaz.",
+        "tooManyAttempts": "Çok fazla deneme yaptınız. Lütfen 15 dakika sonra tekrar deneyin.",
+        "noPassword": "Bu hesap Google ile giriş yapıyor, şifresi yok.",
+        "generic": "Şifre değiştirilemedi. Lütfen tekrar deneyin."
       },
       "buttons": {
         "cancel": "İptal",
-        "save": "Kaydet"
-      }
+        "save": "Kaydet",
+        "saving": "Kaydediliyor..."
+      },
+      "success": "Şifren güncellendi. Diğer cihazlardaki oturumların kapatıldı."
     },
     "editProfile": {
       "trigger": "Profili Güncelle",
       "title": "Profili Güncelle",
       "helpText": "Önerilen boyut 1:1, en fazla 10MB.",
       "labels": {
+        "bio": "Hakkımda",
         "name": "İsim"
       },
       "placeholders": {
+        "bio": "Kendini birkaç cümleyle tanıt…",
         "name": "İsminiz"
       },
       "buttons": {
@@ -491,7 +732,16 @@
         "remove": "Kaldır",
         "cancel": "İptal",
         "save": "Kaydet"
-      }
+      },
+      "sections": {
+        "photo": "Profil fotoğrafı",
+        "basic": "Temel bilgiler",
+        "contact": "İletişim",
+        "locale": "Konum ve zaman"
+      },
+      "bioCount": "{count}/300",
+      "phoneInvalid": "Telefonu +90 555 123 45 67 gibi uluslararası formatta gir.",
+      "success": "Profil güncellendi"
     },
     "googleManaged": {
       "title": "Hesabınız Google ile bağlı",
@@ -501,7 +751,102 @@
     "jobTitle": "İş Unvanı",
     "location": "Konum",
     "phone": "Telefon",
-    "birthdate": "Doğum Tarihi"
+    "birthdate": "Doğum Tarihi",
+    "completion": {
+      "title": "Profil tamamlama",
+      "percent": "%{percent}",
+      "description": "Tamamlanmış bir profil, ekip arkadaşlarının seni tanımasını kolaylaştırır.",
+      "done": "Harika! Profilin tamamen hazır.",
+      "missingTitle": "Eksikler",
+      "items": {
+        "image": "Profil fotoğrafı",
+        "name": "İsim",
+        "jobTitle": "İş unvanı",
+        "bio": "Hakkımda",
+        "location": "Konum",
+        "timezone": "Zaman dilimi",
+        "birthdate": "Doğum tarihi",
+        "phone": "Telefon"
+      }
+    },
+    "security": {
+      "title": "Güvenlik ve doğrulama",
+      "description": "Hesabını koruyan doğrulamaların durumu.",
+      "email": "E-posta",
+      "password": "Şifre",
+      "emailVerified": "E-posta adresin doğrulandı",
+      "emailUnverified": "E-posta adresin doğrulanmadı",
+      "passwordSet": "Şifren ayarlı",
+      "passwordGoogle": "Google tarafından yönetiliyor",
+      "verified": "Doğrulandı",
+      "unverified": "Doğrulanmadı"
+    },
+    "about": "Hakkımda",
+    "contact": "İletişim",
+    "personal": "Kişisel bilgiler",
+    "memberDetails": "Detaylar",
+    "email": "E-posta",
+    "tabs": {
+      "label": "Ayarlar",
+      "general": "Genel",
+      "security": "Güvenlik",
+      "preferences": "Tercihler"
+    },
+    "general": {
+      "title": "Profil bilgileri",
+      "description": "Ekip arkadaşlarının seni nasıl göreceğini düzenle."
+    },
+    "sessions": {
+      "title": "Aktif oturumlar",
+      "description": "Hesabına giriş yapılmış cihazlar. Tanımadığın bir cihaz varsa oturumunu kapat.",
+      "current": "Bu cihaz",
+      "lastActive": "Son etkinlik: {time}",
+      "unknownDevice": "Bilinmeyen cihaz",
+      "revoke": "Oturumu kapat",
+      "revokeOthers": "Diğer tüm cihazlardan çık",
+      "revoked": "Oturum kapatıldı.",
+      "revokedOthers": "Diğer cihazlardaki oturumlar kapatıldı.",
+      "empty": "Aktif oturum bulunamadı.",
+      "error": "İşlem yapılamadı. Lütfen tekrar dene."
+    },
+    "danger": {
+      "title": "Tehlikeli bölge",
+      "description": "Hesabını kapatmak geri alınamaz.",
+      "trigger": "Hesabımı sil",
+      "dialogTitle": "Hesabı kalıcı olarak sil",
+      "dialogDescription": "Kişisel bilgilerin (ad, e-posta, telefon, fotoğraf) silinir ve tüm cihazlardan çıkış yapılır. Projelerdeki yorum ve görev geçmişin ekip için \"Deleted user\" adıyla kalır.",
+      "emailLabel": "Onaylamak için e-posta adresini yaz: {email}",
+      "passwordLabel": "Şifren",
+      "confirm": "Hesabımı kalıcı olarak sil",
+      "deleting": "Siliniyor...",
+      "errors": {
+        "emailMismatch": "Yazdığın e-posta hesabınla eşleşmiyor.",
+        "wrongPassword": "Şifre yanlış.",
+        "ownsProjects": "Önce sahibi olduğun {count} projeyi sil veya devret.",
+        "tooManyAttempts": "Çok fazla deneme yaptın. Lütfen daha sonra tekrar dene.",
+        "generic": "Hesap silinemedi. Lütfen tekrar dene."
+      }
+    },
+    "preferences": {
+      "language": {
+        "title": "Dil",
+        "description": "Arayüz, bildirimler ve e-postalar bu dilde gelir."
+      },
+      "notifications": {
+        "title": "Bildirimler",
+        "description": "Görev hatırlatmalarının nasıl ulaşacağını seç.",
+        "emailReminders": {
+          "label": "E-posta hatırlatmaları",
+          "description": "Atandığın görevlerin bitiş tarihi yaklaşınca e-posta al. Uygulama içi bildirimler her zaman açıktır."
+        }
+      },
+      "saved": "Tercihin kaydedildi.",
+      "error": "Tercih kaydedilemedi."
+    },
+    "phoneInput": {
+      "search": "Ülke ara...",
+      "empty": "Ülke bulunamadı."
+    }
   },
   "DashboardPage": {
     "header": {
@@ -548,14 +893,20 @@
       "title": "Üye Ekle: {projectName}"
     },
     "header": {
-      "title": "Kişi Ekle",
-      "projectLabel": "{projectName} projesi"
+      "title": "Projeye Davet Et",
+      "projectLabel": "{projectName} projesi",
+      "description": "Davet linkini paylaşın ya da kullanıcıları doğrudan seçip ekleyin.",
+      "selectedCount": "{count} kişi seçildi"
     },
     "search": {
       "placeholder": "İsim veya e-posta ile ara...",
+      "helper": "İsterseniz önce mevcut üyeleri inceleyin; isterseniz de davet linkini paylaşarak projeye katılmalarını sağlayın.",
       "loading": "Yükleniyor...",
       "noResults": "Sonuç bulunamadı",
+      "noResultsDescription": "Bu kriterlere uygun kullanıcı bulunamadı.",
       "noMembers": "Henüz üye yok",
+      "emptyStateTitle": "Henüz üye yok",
+      "emptyStateDescription": "İlk üyeyi yukarıdaki arama kutusuyla ekleyin.",
       "titles": {
         "searchResults": "Arama Sonuçları",
         "existingMembers": "Mevcut Üyeler"
@@ -569,25 +920,32 @@
     "footer": {
       "selectedCount": "{count} kişi seçildi",
       "memberCount": "{count} üye",
+      "inviteHint": "Davet linkini paylaşarak hızlıca yeni üyeler ekleyin.",
       "close": "Kapat",
-      "add": "Ekle"
+      "add": "Ekle",
+      "shareLink": "Linki Paylaş"
+    },
+    "invite": {
+      "title": "Projeye davet linki",
+      "description": "Bu bağlantı ile kullanıcılar projeye kolayca katılabilir. İsterseniz linki kopyalayıp paylaşabilirsiniz.",
+      "copy": "Kopyala",
+      "copied": "Kopyalandı",
+      "copyFailed": "Davet linki kopyalanamadı.",
+      "generate": "Davet linki oluştur",
+      "generating": "Oluşturuluyor...",
+      "generateFailed": "Davet linki oluşturulamadı.",
+      "expiresNote": "Link 7 gün geçerli. Linke sahip olan herkes giriş yaparak projeye katılabilir.",
+      "adminOnly": "Davet linkini sadece proje sahibi ve yöneticiler oluşturabilir.",
+      "revokeAll": "Tüm davet linklerini iptal et",
+      "revoking": "İptal ediliyor...",
+      "revoked": "Aktif davet linkleri iptal edildi.",
+      "revokeFailed": "Davet linkleri iptal edilemedi."
     }
   },
   "ProjectList": {
     "title": "Projeler",
     "createButton": "Proje Oluştur",
     "searchPlaceholder": "Proje ara...",
-    "columns": {
-      "name": "Ad",
-      "key": "Anahtar",
-      "members": "Üyeler",
-      "lead": "Lider",
-      "tasks": "Görev Sayısı",
-      "unassigned": "Atanmamış"
-    },
-    "hoverCard": {
-      "viewProfile": "Profili Görüntüle"
-    },
     "memberManagement": {
       "leader": "Lider",
       "admin": "Yönetici",
@@ -600,7 +958,77 @@
         "cancel": "İptal",
         "confirm": "Evet, Çıkar",
         "deleting": "Çıkarılıyor..."
+      },
+      "member": "Üye",
+      "you": "Sen",
+      "joined": "Katıldı: {date}",
+      "searchPlaceholder": "Üye ara...",
+      "filters": {
+        "all": "Tümü",
+        "admins": "Yöneticiler",
+        "members": "Üyeler"
+      },
+      "summary": "{count} üye",
+      "empty": "Aramanla eşleşen üye yok.",
+      "addMember": "Üye ekle",
+      "rolesTitle": "Roller ve yetkiler",
+      "roles": {
+        "leader": {
+          "title": "Lider",
+          "description": "Her şeyi yönetir: ayarlar, roller, üye çıkarma, sahiplik devri ve projeyi silme."
+        },
+        "admin": {
+          "title": "Yönetici",
+          "description": "Üye davet eder, görev atar, sprint yönetir ve tüm görevleri düzenler."
+        },
+        "member": {
+          "title": "Üye",
+          "description": "Görev oluşturur, kendisine atanan görevleri düzenler ve yorum yapar."
+        }
       }
+    },
+    "subtitle": "{count} proje",
+    "subtitleFiltered": "{shown} / {count} proje",
+    "filters": {
+      "all": "Tümü",
+      "favorites": "Favoriler",
+      "owned": "Liderlik ettiklerim",
+      "joined": "Katıldıklarım"
+    },
+    "sort": {
+      "label": "Sırala",
+      "updated": "Son güncellenen",
+      "name": "Ad (A-Z)",
+      "tasks": "Görev sayısı",
+      "progress": "İlerleme"
+    },
+    "view": {
+      "grid": "Kart görünümü",
+      "list": "Liste görünümü"
+    },
+    "card": {
+      "progress": "{done}/{total} görev tamamlandı",
+      "noTasks": "Henüz görev yok",
+      "open": "{count} açık",
+      "overdue": "{count} gecikmiş",
+      "members": "{count} üye",
+      "updated": "{time} güncellendi",
+      "lead": "Lider: {name}"
+    },
+    "roles": {
+      "OWNER": "Lider",
+      "ADMIN": "Yönetici",
+      "MEMBER": "Üye"
+    },
+    "empty": {
+      "title": "Henüz projen yok",
+      "description": "İlk projeni oluştur, görevlerini planla ve ekibini davet et.",
+      "cta": "İlk projeni oluştur"
+    },
+    "noResults": {
+      "title": "Eşleşen proje yok",
+      "description": "Aramanı ya da filtreni değiştirmeyi dene.",
+      "clear": "Filtreleri temizle"
     }
   },
   "DataTable": {
@@ -610,7 +1038,6 @@
       "next": "Sonraki"
     }
   },
-
   "ProjectIconPicker": {
     "tabs": {
       "icon": "İkon & Renk",
@@ -629,76 +1056,88 @@
       "change": "Değiştir"
     }
   },
-
   "ProjectInitialization": {
     "projectCard": {
       "progress": "İlerleme",
       "noMembers": "Üye yok",
       "addNewProject": "Yeni Proje Ekle"
     },
-  "loadingWorkspace": "Çalışma alanınız hazırlanıyor...",
-  "defaultUser": "Kullanıcı",
-  "greeting": "Merhaba, {name}!",
-  "activeSummary": "İşte bugünkü işlerinin özeti.",
-  "subGreeting": "Çalışma alanına hoşgeldin. Başlamak için hemen bir proje oluştur.",
-  "kpi": {
-    "openTasks": "Açık Görevler",
-    "criticalTasks": "kritik öncelikli",
-    "upcoming": "Yaklaşan",
-    "dueThisWeek": "Bu hafta teslim",
-    "announcements": "Duyurular",
-    "unreadMessages": "Okunmamış mesaj"
-  },
-  "recentActivitiesPlaceholder": "Son aktiviteler buraya gelecek...",
-  "quickStart": {
-    "title": "Hızlı Başlangıç",
-    "description": "Yeni bir proje oluşturarak veya takım arkadaşlarını davet ederek hemen çalışmaya başla."
-  },
-  "actions": {
-    "createProject": {
-      "title": "Proje Oluştur",
-      "description": "Yeni bir çalışma alanı başlat ve görevlerini organize et."
+    "loadingWorkspace": "Çalışma alanınız hazırlanıyor...",
+    "defaultUser": "Kullanıcı",
+    "greeting": "Merhaba, {name}!",
+    "activeSummary": "İşte bugünkü işlerinin özeti.",
+    "subGreeting": "Çalışma alanına hoşgeldin. Başlamak için hemen bir proje oluştur.",
+    "kpi": {
+      "openTasks": "Açık Görevler",
+      "criticalTasks": "kritik öncelikli",
+      "upcoming": "Yaklaşan",
+      "dueThisWeek": "Bu hafta teslim",
+      "announcements": "Duyurular",
+      "unreadMessages": "Okunmamış mesaj"
     },
-    "inviteTeam": {
-      "title": "Takımını Davet Et",
-      "description": "Ekip arkadaşlarınla birlikte çalışmaya başla."
+    "recentActivitiesPlaceholder": "Son aktiviteler buraya gelecek...",
+    "quickStart": {
+      "title": "Hızlı Başlangıç",
+      "description": "Yeni bir proje oluşturarak veya takım arkadaşlarını davet ederek hemen çalışmaya başla."
     },
-    "completeProfile": {
+    "actions": {
+      "createProject": {
+        "title": "Proje Oluştur",
+        "description": "Yeni bir çalışma alanı başlat ve görevlerini organize et."
+      },
+      "inviteTeam": {
+        "title": "Takımını Davet Et",
+        "description": "Ekip arkadaşlarınla birlikte çalışmaya başla."
+      },
+      "completeProfile": {
         "title": "Profilini Özelleştir",
         "description": "Profil fotoğrafını yükle, bildirim ayarlarını düzenle ve çalışma alanını kişiselleştir."
       }
+    },
+    "footerNote": "Yardıma mı ihtiyacın var? Dokümantasyona göz atabilirsin.",
+    "projectSwitcher": {
+      "label": "Projeyi değiştir"
+    },
+    "invite": {
+      "bannerTitle": "{from} sizi davet etti",
+      "bannerDesc": "Bir projeye davet edildiniz. Katılmak için kabul edin.",
+      "accept": "Kabul Et",
+      "decline": "Reddet",
+      "accepting": "Kabul ediliyor...",
+      "declining": "Reddediliyor..."
+    },
+    "onboarding": {
+      "title": "Hızlı Başlangıç",
+      "steps": {
+        "createProject": "İlk projenizi oluşturun",
+        "inviteTeam": "Takımınızı davet edin",
+        "createFirstIssue": "İlk görevinizi oluşturun",
+        "connectRepo": "Bir depo bağlayın veya şablon içe aktarın"
+      }
+    },
+    "sidebar": {
+      "activeProjects": "Aktif Projeler",
+      "lastUpdated": "Son güncelleme tarihi: {time}",
+      "viewAll": "Tümünü Gör",
+      "noProject": {
+        "title": "Henüz proje yok",
+        "description": "Aktif projelerin burada listelenecek. Başlamak için yeni bir proje oluştur."
+      }
+    },
+    "stats": {
+      "projects": "<strong>{count}</strong> proje",
+      "openTasks": "<strong>{count}</strong> açık görev",
+      "dueThisWeek": "Bu hafta <strong>{count}</strong> teslim"
+    },
+    "yourProjects": "Projeleriniz",
+    "viewAll": "Tümünü gör",
+    "empty": {
+      "title": "Çalışma alanınız boş",
+      "description": "Henüz herhangi bir projeniz bulunmuyor. Yeni bir proje oluşturarak işlerinizi yönetmeye başlayın.",
+      "configureSettings": "Ayarları Yapılandır"
+    },
+    "loadError": "Veriler yüklenemedi."
   },
-  "footerNote": "Yardıma mı ihtiyacın var? Dokümantasyona göz atabilirsin.",
-  "projectSwitcher": {
-    "label": "Projeyi değiştir"
-  },
-  "invite": {
-    "bannerTitle": "{from} sizi davet etti",
-    "bannerDesc": "Bir projeye davet edildiniz. Katılmak için kabul edin.",
-    "accept": "Kabul Et",
-    "decline": "Reddet",
-    "accepting": "Kabul ediliyor...",
-    "declining": "Reddediliyor..."
-  },
-  "onboarding": {
-    "title": "Hızlı Başlangıç",
-    "steps": {
-      "createProject": "İlk projenizi oluşturun",
-      "inviteTeam": "Takımınızı davet edin",
-      "createFirstIssue": "İlk görevinizi oluşturun",
-      "connectRepo": "Bir depo bağlayın veya şablon içe aktarın"
-    }
-  },
-  "sidebar": {
-    "activeProjects": "Aktif Projeler",
-    "lastUpdated": "Son güncelleme tarihi: {time}",
-    "viewAll": "Tümünü Gör",
-    "noProject": {
-      "title": "Henüz proje yok",
-      "description": "Aktif projelerin burada listelenecek. Başlamak için yeni bir proje oluştur."
-    }
-  }
-},
   "ChangeOwnerDialog": {
     "trigger": "Sahibi Değiştir",
     "header": {
@@ -727,13 +1166,9 @@
     "label": "Dil Seç"
   },
   "ProjectSettings": {
-    "title": "Ayarlar",
-    "description": "Proje ayarlarını ve ekip üyeliklerini buradan yönetin.",
+    "title": "Proje ayarları",
+    "description": "Proje bilgilerini, ekibi ve erişimi tek yerden yönet.",
     "notFound": "Proje bulunamadı.",
-    "tabs": {
-      "general": "Genel",
-      "members": "Üyeler ve Erişim"
-    },
     "General": {
       "title": "Proje Kimliği",
       "description": "Projenizin görünür adı, simgesi ve temel ayarları."
@@ -750,6 +1185,49 @@
       "owner": "Alan Sahibi",
       "change": "Değiştir",
       "save": "Değişiklikleri Kaydet"
+    },
+    "yourRole": "Rolün",
+    "sections": {
+      "general": "Proje bilgileri",
+      "team": "Ekip ve erişim",
+      "invites": "Davetler",
+      "danger": "Tehlikeli bölge"
+    },
+    "readOnly": "Proje bilgilerini yalnızca lider değiştirebilir. Burada salt okunur görüyorsun.",
+    "invites": {
+      "title": "Davet linkleri",
+      "description": "Link ile gelen kişi giriş yapıp projeye seçtiğin rolle katılır.",
+      "roleLabel": "Katılacak rol",
+      "roleMember": "Üye",
+      "roleAdmin": "Yönetici",
+      "create": "Link oluştur",
+      "creating": "Oluşturuluyor...",
+      "newLink": "Yeni link (yalnızca şimdi gösterilir)",
+      "copy": "Kopyala",
+      "copied": "Kopyalandı",
+      "active": "Aktif davetler",
+      "none": "Aktif davet yok.",
+      "meta": "{name} oluşturdu · {date} tarihine kadar geçerli",
+      "revoke": "İptal et",
+      "revokeAll": "Hepsini iptal et",
+      "revoked": "Davet iptal edildi.",
+      "error": "İşlem yapılamadı.",
+      "adminRoleOnlyOwner": "Yönetici daveti yalnızca lider oluşturabilir."
+    },
+    "danger": {
+      "leaveTitle": "Projeden ayrıl",
+      "leaveDescription": "Erişimini kaybedersin ve sana atanan görevlerin ataması kalkar.",
+      "leaveOwnerHint": "Lider olarak ayrılamazsın. Önce sahipliği devret.",
+      "leaveButton": "Projeden ayrıl",
+      "leaveConfirm": "Evet, ayrıl",
+      "leaveSuccess": "Projeden ayrıldın.",
+      "cancel": "İptal",
+      "deleteTitle": "Projeyi sil",
+      "deleteDescription": "Proje, görevleri, sprintleri ve üyelikleri kalıcı olarak silinir. Geri alınamaz.",
+      "deleteButton": "Projeyi sil",
+      "deleteConfirmLabel": "Onaylamak için proje adını yaz: {name}",
+      "deleteConfirm": "Projeyi kalıcı olarak sil",
+      "deleting": "Siliniyor..."
     }
   },
   "TaskDetail": {
@@ -762,6 +1240,7 @@
       "status": "DURUM",
       "assignee": "ATANAN",
       "priority": "ÖNCELİK",
+      "startDate": "BAŞLANGIÇ TARİHİ",
       "dueDate": "TESLİM TARİHİ",
       "storyPoints": "STORY POINTS",
       "description": "AÇIKLAMA",
@@ -811,9 +1290,12 @@
       "deleting": "Siliniyor...",
       "success": "Görev silindi.",
       "error": "Görev silinemedi."
+    },
+    "errors": {
+      "startAfterDue": "Başlangıç tarihi bitiş tarihinden sonra olamaz.",
+      "updateFailed": "Görev güncellenemedi."
     }
-  }
-  ,
+  },
   "ProjectSummary": {
     "stats": {
       "totalTasks": "Toplam Görev",
@@ -837,7 +1319,10 @@
       "noGoal": "Bu sprint için hedef tanımlanmamış.",
       "progress": "İlerleme",
       "scope": "Kapsam",
-      "doneRatio": "{done}/{total} görev tamamlandı"
+      "doneRatio": "{done}/{total} görev tamamlandı",
+      "planned": "Planlanan sprintler",
+      "taskCount": "{count} görev",
+      "completedCount": "{count} sprint tamamlandı"
     },
     "status": {
       "todo": "{count} yapılacak",
@@ -872,7 +1357,7 @@
       "upcomingEmpty": "Yaklaşan tarih yok"
     }
   },
-    "IssueFilters": {
+  "IssueFilters": {
     "searchPlaceholder": "Görevlerde ara...",
     "assigneePlaceholder": "Atanan Kişi",
     "allAssignees": "Tüm kişiler",
@@ -883,5 +1368,126 @@
     "resultCount": "{count} görev gösteriliyor",
     "clearFilters": "Filtreleri temizle",
     "unknownUser": "Bilinmeyen kullanıcı"
+  },
+  "InvitePage": {
+    "joining": "Projeye katılıyorsun...",
+    "redirectingToSignIn": "Daveti kabul etmek için giriş sayfasına yönlendiriliyorsun...",
+    "invalid": "Bu davet linki geçersiz veya iptal edilmiş.",
+    "expired": "Bu davet linkinin süresi dolmuş. Proje yöneticisinden yeni bir link iste.",
+    "error": "Davet kabul edilemedi. Lütfen tekrar dene.",
+    "backToProjects": "Projelerime dön"
+  },
+  "Notifications": {
+    "reminder": {
+      "OVERDUE": {
+        "title": "Görev gecikti",
+        "message": "{code} teslim tarihini geçti.",
+        "dueSuffix": "gecikti"
+      },
+      "DUE_TODAY": {
+        "title": "Teslim tarihi bugün",
+        "message": "{code} bugün teslim edilmesi gerekiyor.",
+        "dueSuffix": "bugün"
+      },
+      "DUE_TOMORROW": {
+        "title": "Teslim tarihi yarın",
+        "message": "{code} yarın teslim edilmesi gerekiyor.",
+        "dueSuffix": "yarın"
+      },
+      "DUE_IN_3_DAYS": {
+        "title": "Teslim tarihi yaklaşıyor",
+        "message": "{code} teslim tarihine 3 gün kaldı.",
+        "dueSuffix": "3 gün kaldı"
+      }
+    },
+    "status": {
+      "TODO": "Yapılacak",
+      "IN_PROGRESS": "Devam Ediyor",
+      "DONE": "Tamamlandı",
+      "CANCELLED": "İptal Edildi"
+    },
+    "reminderEmail": {
+      "subject": "Yaklaşan görev: {title}",
+      "heading": "Görev hatırlatması",
+      "greeting": "Merhaba {name},",
+      "defaultName": "Planora kullanıcısı",
+      "intro": "<strong>{title}</strong> görevi için bir hatırlatma oluşturuldu.",
+      "project": "Proje",
+      "status": "Durum",
+      "due": "Teslim",
+      "viewTask": "Görevi görüntüle",
+      "footer": "Bu bildirim teslim tarihi yaklaşan görevler için otomatik olarak gönderildi."
+    },
+    "verificationEmail": {
+      "subject": "Planora Hesabını Doğrula",
+      "heading": "Hoş geldin!",
+      "body": "Planora hesabını güvene almak için aşağıdaki doğrulama kodunu kullan:",
+      "ignore": "Bu kodu sen talep etmediysen, bu maili görmezden gelebilirsin."
+    }
+  },
+  "Dashboard": {
+    "loading": "Özetin hazırlanıyor...",
+    "defaultUser": "Kullanıcı",
+    "greeting": "Merhaba, {name}!",
+    "createProject": "Proje oluştur",
+    "summary": {
+      "clear": "Sana atanmış açık görev yok.",
+      "open": "Üzerinde {open} açık görev var.",
+      "overdue": "{open} açık görevin var, {overdue} tanesi gecikmiş."
+    },
+    "empty": {
+      "title": "Henüz bir projen yok",
+      "description": "İlk projeni oluştur, görevlerini ve takımını tek yerde topla.",
+      "profile": "Profilini düzenle"
+    },
+    "stats": {
+      "open": "Açık görevlerin",
+      "overdue": "Geciken",
+      "week": "Bu hafta teslim",
+      "done": "Son 7 günde tamamlanan"
+    },
+    "tasks": {
+      "title": "Görevlerim",
+      "empty": "Sana atanmış açık görev yok. Bir projeden görev alabilir ya da yeni görev oluşturabilirsin.",
+      "inProgress": "Devam ediyor",
+      "more": "+{count} görev daha, projelerinde",
+      "groups": {
+        "overdue": "Gecikenler",
+        "week": "Bu hafta",
+        "later": "Daha sonra",
+        "none": "Tarihsiz"
+      }
+    },
+    "sprints": {
+      "title": "Aktif sprintler",
+      "empty": "Şu an aktif sprint yok.",
+      "progress": "{done}/{total} görev",
+      "daysLeft": "{count, plural, =0 {Bugün bitiyor} =1 {1 gün kaldı} other {# gün kaldı}}",
+      "overdue": "{count} gün gecikti"
+    },
+    "activity": {
+      "title": "Son hareketler",
+      "empty": "Henüz hareket yok.",
+      "someone": "Biri",
+      "types": {
+        "ISSUE_CREATED": "görev oluşturdu",
+        "ISSUE_UPDATED": "görevi güncelledi",
+        "STATUS_CHANGED": "durumu değiştirdi",
+        "ASSIGNEE_CHANGED": "atananı değiştirdi",
+        "DUE_DATE_CHANGED": "bitiş tarihini değiştirdi",
+        "SPRINT_CHANGED": "sprinti değiştirdi",
+        "LABELS_CHANGED": "etiketleri değiştirdi",
+        "PRIORITY_CHANGED": "önceliği değiştirdi",
+        "TITLE_CHANGED": "başlığı değiştirdi",
+        "DESCRIPTION_EDITED": "açıklamayı düzenledi",
+        "COMMENT_ADDED": "yorum yaptı"
+      }
+    },
+    "projects": {
+      "title": "Projelerin",
+      "viewAll": "Tüm projeler",
+      "open": "{count} açık",
+      "members": "{count, plural, =0 {Üye yok} =1 {1 üye} other {# üye}}"
+    }
   }
 }

@@ -1,35 +1,169 @@
 {
   "HomePage": {
-    "heroTitle": "Plan and Manage",
-    "heroDescription": "Planora is an all-in-one platform that enables you to plan projects quickly, manage them efficiently, and collaborate seamlessly with your team.",
-    "getStarted": "Get Started Now",
+    "heroTitle": "Project planning for small teams",
+    "heroDescription": "Plan sprints, assign tasks to your team and see on the timeline when the work will be done. All in one place.",
+    "createAccount": "Create account",
+    "signIn": "Sign in",
     "features": {
       "timeline": {
-        "title": "Timeline",
-        "subTitle": "Deliver Your Projects on Time",
-        "shortDesc": "Visually plan the start and end of every task with Gantt charts.",
-        "longDesc": "Planora's advanced Timeline tool allows you to visualize your projects from A to Z. Easily identify the critical path to prevent bottlenecks."
+        "name": "Timeline",
+        "text": "See when the work will be done"
       },
-      "tasks": {
-        "title": "Task Management",
-        "subTitle": "Keep Every Task Under Control",
-        "shortDesc": "Control all your tasks from different perspectives with Kanban, list, and calendar views.",
-        "longDesc": "Instantly switch between Kanban boards, list, or calendar views according to your project needs."
+      "scope": {
+        "name": "Scope",
+        "text": "Keep what's in and out clear"
       },
-      "account": {
-        "title": "Account Management",
-        "subTitle": "Google or Manual Login",
-        "shortDesc": "One-click login with Google for a quick start, or register with traditional email.",
-        "longDesc": "The Account Management module offers two flexible login options: sign in instantly with your Google account or register with email."
+      "board": {
+        "name": "Board",
+        "text": "Track every task by status"
+      },
+      "team": {
+        "name": "Team",
+        "text": "Everyone updates their own work"
       }
-  
     },
-    "buttons": {
-      "moreInfo": "Learn More",
-      "googleLogin": "Sign in with Google",
-      "quickStart": "Quick start",
-      "register": "Sign Up",
-      "emailPassword": "Email & Password"
+    "timeline": {
+      "today": "Today",
+      "sprint": "Sprint 2",
+      "t1": "Pricing page",
+      "t2": "Launch email",
+      "t3": "Store screenshots",
+      "t4": "Release notes",
+      "range": "{start} - {end}",
+      "done": "Done",
+      "inProgress": "{percent}% done",
+      "planned": "Planned",
+      "overall": "complete"
+    },
+    "roles": {
+      "title": "Everyone does their own part",
+      "description": "Owners and admins manage sprints. Members update the tasks assigned to them.",
+      "owner": "Owner",
+      "ownerText": "Manages the project and the team.",
+      "admin": "Admin",
+      "adminText": "Creates, starts and completes sprints.",
+      "member": "Member",
+      "memberText": "Updates their own tasks."
+    },
+    "close": {
+      "title": "Your next big plan starts here.",
+      "google": "Continue with Google",
+      "email": "Sign up with email"
+    },
+    "story": {
+      "heading": "One task, three steps to a date",
+      "s1": {
+        "title": "Write it in the backlog",
+        "text": "Add every piece of work to the backlog first. Don't think about dates or order yet."
+      },
+      "s2": {
+        "title": "Pull it into a sprint",
+        "text": "Drag work into a sprint, set priorities and start the sprint."
+      },
+      "s3": {
+        "title": "See it on the timeline",
+        "text": "Sprint work lands on the timeline with its dates. You can change them from there too."
+      },
+      "backlog": "Backlog",
+      "sprint": "Sprint 2",
+      "active": "Active",
+      "step": "Step",
+      "i1": "Pricing page",
+      "i2": "Launch email",
+      "i3": "Release notes",
+      "p": {
+        "MEDIUM": "MEDIUM",
+        "HIGH": "HIGH",
+        "LOW": "LOW"
+      }
+    },
+    "faq": {
+      "heading": "Frequently asked",
+      "q1": {
+        "q": "Who can use it?",
+        "a": "It is built for small teams. You open a project and invite teammates by email."
+      },
+      "q2": {
+        "q": "How do I sign in?",
+        "a": "With your Google account or with email and password. Email sign-ups need to verify the address."
+      },
+      "q3": {
+        "q": "Who manages sprints?",
+        "a": "Project owners and admins create, start and complete sprints. Members update the tasks assigned to them."
+      },
+      "q4": {
+        "q": "What does the AI do?",
+        "a": "When you add a task, it suggests splitting a big piece of work into smaller subtasks."
+      },
+      "q5": {
+        "q": "Which languages are supported?",
+        "a": "Turkish and English. You can switch between light and dark themes."
+      }
+    },
+    "flow": {
+      "heading": "Work flows across lanes as the sprint moves",
+      "text": "Cards travel from the To do lane to In progress and on to Done. You always see at a glance how many tasks sit in each stage.",
+      "lanes": {
+        "todo": "To do",
+        "doing": "In progress",
+        "done": "Done"
+      },
+      "complete": "Sprint complete",
+      "c1": "Pricing page",
+      "c2": "Launch email",
+      "c3": "Store screenshots",
+      "c4": "Release notes",
+      "c5": "Sign-in flow",
+      "c6": "Search"
+    },
+    "hero": {
+      "tagline": "Project planning for small teams",
+      "left": "Big plans,",
+      "right": "small steps.",
+      "text": "Split big work into subtasks, pull them into a sprint and ship on time with your team.",
+      "epic": "New release launch",
+      "epicMeta": "4 subtasks",
+      "ai": "AI suggested 4 subtasks",
+      "s1": "Pricing page",
+      "s2": "Launch email",
+      "s3": "Store screenshots",
+      "s4": "Release notes",
+      "scroll": "Scroll the story"
+    },
+    "band": [
+      "Backlog",
+      "Sprint",
+      "Board",
+      "Timeline",
+      "Team"
+    ],
+    "timelineChapter": {
+      "heading": "See the day your launch ships",
+      "text": "Subtasks land on the timeline with their dates. Bars fill as work moves, and the today line shows where you stand."
+    },
+    "steps": {
+      "heading": "Start your first sprint in four steps",
+      "text": "No setup, no training. Open a project, invite your team and let the work flow.",
+      "s1": {
+        "title": "Open a project",
+        "text": "A name and a short description is enough.",
+        "chip": "Launch 2.0"
+      },
+      "s2": {
+        "title": "Invite your team",
+        "text": "Send email invites and pick each person's role.",
+        "chip": "3 invites sent"
+      },
+      "s3": {
+        "title": "Plan the sprint",
+        "text": "Pick work from the backlog, set dates, start the sprint.",
+        "chip": "Sprint 2 started"
+      },
+      "s4": {
+        "title": "Track it",
+        "text": "Move cards on the board, watch progress on the timeline.",
+        "chip": "68% done"
+      }
     }
   },
   "Navbar": {
@@ -69,7 +203,12 @@
       "keyLabel": "Key",
       "requiredNote": "Required fields are marked with an asterisk",
       "cancelButton": "Cancel",
-      "createButton": "Create Project"
+      "createButton": "Create Project",
+      "iconLabel": "Project icon",
+      "iconHint": "Pick an icon and color, or upload an image.",
+      "keyPlaceholder": "PLAN",
+      "keyHint": "Used for task codes, e.g. {example}. Letters and numbers only.",
+      "creating": "Creating…"
     },
     "popover": {
       "title": "What is a Project Key?",
@@ -77,7 +216,9 @@
     },
     "errors": {
       "nameRequired": "You must enter a name for your new project.",
-      "keyRequired": "Your workspace needs a key."
+      "keyRequired": "Your workspace needs a key.",
+      "keyInvalid": "Use 2–10 characters, letters and numbers only.",
+      "keyTaken": "This key is already in use. Try another one."
     },
     "preview": {
       "defaultName": "Project Name",
@@ -95,25 +236,36 @@
       "title": "Update Password",
       "labels": {
         "newPassword": "New Password",
-        "confirmPassword": "Confirm Password"
+        "confirmPassword": "Confirm Password",
+        "currentPassword": "Current Password"
       },
       "errors": {
         "minLength": "Password must be at least 8 characters long.",
-        "mismatch": "Passwords do not match."
+        "mismatch": "Passwords do not match.",
+        "required": "This field is required.",
+        "wrongCurrentPassword": "Current password is incorrect.",
+        "sameAsCurrent": "New password must be different from the current one.",
+        "tooManyAttempts": "Too many attempts. Please try again in 15 minutes.",
+        "noPassword": "This account signs in with Google and has no password.",
+        "generic": "Could not change the password. Please try again."
       },
       "buttons": {
         "cancel": "Cancel",
-        "save": "Save"
-      }
+        "save": "Save",
+        "saving": "Saving..."
+      },
+      "success": "Your password has been updated. You have been signed out on other devices."
     },
     "editProfile": {
       "trigger": "Edit Profile",
       "title": "Edit Profile",
       "helpText": "Recommended size 1:1, max 10MB.",
       "labels": {
+        "bio": "About me",
         "name": "Name"
       },
       "placeholders": {
+        "bio": "Introduce yourself in a few sentences…",
         "name": "Your name"
       },
       "buttons": {
@@ -121,7 +273,16 @@
         "remove": "Remove",
         "cancel": "Cancel",
         "save": "Save"
-      }
+      },
+      "sections": {
+        "photo": "Profile photo",
+        "basic": "Basics",
+        "contact": "Contact",
+        "locale": "Location & time"
+      },
+      "bioCount": "{count}/300",
+      "phoneInvalid": "Enter the phone in international format, e.g. +90 555 123 45 67.",
+      "success": "Profile updated"
     },
     "account": {
       "title": "Account",
@@ -158,7 +319,102 @@
     "jobTitle": "Job Title",
     "location": "Location",
     "phone": "Phone",
-    "birthdate": "Birth Date"
+    "birthdate": "Birth Date",
+    "completion": {
+      "title": "Profile completion",
+      "percent": "{percent}%",
+      "description": "A complete profile helps teammates recognize you.",
+      "done": "Great! Your profile is fully set up.",
+      "missingTitle": "Missing",
+      "items": {
+        "image": "Profile photo",
+        "name": "Name",
+        "jobTitle": "Job title",
+        "bio": "About me",
+        "location": "Location",
+        "timezone": "Timezone",
+        "birthdate": "Birth date",
+        "phone": "Phone"
+      }
+    },
+    "security": {
+      "title": "Security & verification",
+      "description": "The status of the checks that protect your account.",
+      "email": "Email",
+      "password": "Password",
+      "emailVerified": "Your email address is verified",
+      "emailUnverified": "Your email address is not verified",
+      "passwordSet": "Your password is set",
+      "passwordGoogle": "Managed by Google",
+      "verified": "Verified",
+      "unverified": "Not verified"
+    },
+    "about": "About me",
+    "contact": "Contact",
+    "personal": "Personal info",
+    "memberDetails": "Details",
+    "email": "Email",
+    "tabs": {
+      "label": "Settings",
+      "general": "General",
+      "security": "Security",
+      "preferences": "Preferences"
+    },
+    "general": {
+      "title": "Profile information",
+      "description": "Edit how your teammates see you."
+    },
+    "sessions": {
+      "title": "Active sessions",
+      "description": "Devices signed in to your account. Sign out any device you don't recognize.",
+      "current": "This device",
+      "lastActive": "Last active: {time}",
+      "unknownDevice": "Unknown device",
+      "revoke": "Sign out",
+      "revokeOthers": "Sign out of all other devices",
+      "revoked": "Session signed out.",
+      "revokedOthers": "Signed out of all other devices.",
+      "empty": "No active sessions found.",
+      "error": "Could not complete the action. Please try again."
+    },
+    "danger": {
+      "title": "Danger zone",
+      "description": "Closing your account cannot be undone.",
+      "trigger": "Delete my account",
+      "dialogTitle": "Permanently delete account",
+      "dialogDescription": "Your personal data (name, email, phone, photo) is erased and you are signed out everywhere. Your comments and task history stay in projects for the team under the name \"Deleted user\".",
+      "emailLabel": "Type your email address to confirm: {email}",
+      "passwordLabel": "Your password",
+      "confirm": "Permanently delete my account",
+      "deleting": "Deleting...",
+      "errors": {
+        "emailMismatch": "The email you typed doesn't match your account.",
+        "wrongPassword": "Incorrect password.",
+        "ownsProjects": "First delete or hand over the {count} project(s) you own.",
+        "tooManyAttempts": "Too many attempts. Please try again later.",
+        "generic": "Could not delete the account. Please try again."
+      }
+    },
+    "preferences": {
+      "language": {
+        "title": "Language",
+        "description": "The interface, notifications and emails use this language."
+      },
+      "notifications": {
+        "title": "Notifications",
+        "description": "Choose how task reminders reach you.",
+        "emailReminders": {
+          "label": "Email reminders",
+          "description": "Get an email when a task assigned to you is about to be due. In-app notifications are always on."
+        }
+      },
+      "saved": "Preference saved.",
+      "error": "Could not save the preference."
+    },
+    "phoneInput": {
+      "search": "Search country...",
+      "empty": "No country found."
+    }
   },
   "Sidebar": {
     "menu": {
@@ -193,11 +449,10 @@
   },
   "ProjectDetails": {
     "status": {
-  "loading": "Loading project details...",
-  "notFound": "Project not found.",
-  "updated": "Updated just now"
-},
-
+      "loading": "Loading project details...",
+      "notFound": "Project not found.",
+      "updated": "Updated just now"
+    },
     "nav": {
       "workspace": "Workspace"
     },
@@ -263,7 +518,10 @@
         "copy_id": "Copy ID",
         "edit_task": "Edit Task",
         "move_to_sprint": "Move to Sprint",
-        "delete_task": "Delete Task"
+        "delete_task": "Delete Task",
+        "drag_tasks_here": "Drag tasks here to plan a sprint",
+        "no_tasks_backlog": "No tasks in the backlog",
+        "tasks": "tasks"
       },
       "backlog": {
         "title": "Backlog",
@@ -279,7 +537,10 @@
       },
       "toast": {
         "sprintCompleted": "Sprint completed successfully.",
-        "sprintCompleteFailed": "Unable to complete the sprint."
+        "sprintCompleteFailed": "Unable to complete the sprint.",
+        "sprintCreated": "{name} created.",
+        "sprintCreateFailed": "Couldn't create the sprint.",
+        "moveFailed": "Couldn't move the task."
       },
       "modal": {
         "title": {
@@ -321,16 +582,24 @@
         "success": "{count} issues deleted.",
         "failed": "Bulk delete failed.",
         "selected": "{count} items selected"
-
-      }
-      ,
+      },
       "sprintDelete": {
         "title": "Delete sprint",
         "description": "Are you sure you want to delete <strong>{sprintName}</strong>? All sprint tasks will be moved back to the backlog.",
         "delete": "Delete sprint",
         "success": "Sprint deleted.",
         "failed": "Could not delete sprint."
-      }
+      },
+      "permissions": {
+        "manageSprints": "Only the project owner and admins can create and manage sprints."
+      },
+      "overview": {
+        "active": "Active sprints",
+        "planned": "Planned sprints",
+        "backlogTasks": "Backlog tasks",
+        "backlogPoints": "Backlog points"
+      },
+      "points": "pts"
     },
     "views": {
       "overview": {
@@ -350,22 +619,71 @@
         "noJobTitle": "No title provided",
         "noLocation": "Location not specified",
         "emailMissing": "Email not available",
-        "unknown": "Unknown"
+        "unknown": "Unknown",
+        "searchPlaceholder": "Search people",
+        "filterAll": "All",
+        "openTasks": "{count, plural, =0 {No open tasks} one {# open task} other {# open tasks}}",
+        "noOpenTasks": "Nothing open right now.",
+        "noResults": "No one matches your search."
       },
       "timeline": {
-        "title": "Timeline",
-        "description": "Track sprint windows and task dates in a single flow.",
-        "emptyTitle": "There are no scheduled items for the timeline yet",
-        "emptyDescription": "The project flow will appear here once issues have due dates or sprints have start and end dates.",
-        "sprintLane": "Sprint Schedule",
-        "sprintSchedule": "Sprint schedule",
-        "assigneeLabel": "Assignee",
-        "dueLabel": "Due: {date}",
-        "summary": {
-          "range": "Time Range",
-          "datedIssues": "Scheduled Issues",
-          "sprints": "Planned Sprints"
-        }
+        "emptyTitle": "No scheduled tasks to show on the timeline",
+        "emptyDescription": "Open a task and give it a start and due date to see it here as a bar. Sprints with dates are listed here too.",
+        "noResults": "No scheduled tasks match your search.",
+        "today": "Today",
+        "previous": "Previous",
+        "next": "Next",
+        "zoom": {
+          "label": "Zoom",
+          "2w": "2 Weeks",
+          "1m": "1 Month",
+          "3m": "3 Months"
+        },
+        "groupBy": {
+          "label": "Group by",
+          "sprint": "Sprint",
+          "assignee": "Assignee",
+          "status": "Status"
+        },
+        "searchPlaceholder": "Search tasks…",
+        "issueColumn": "Task",
+        "week": "W{week}",
+        "noSprint": "No sprint",
+        "unassigned": "Unassigned",
+        "unscheduled": {
+          "button": "Unscheduled ({count})",
+          "title": "Tasks without dates",
+          "hint": "Open a task and add dates to show it on the timeline.",
+          "empty": "Every task has a date."
+        },
+        "status": {
+          "TODO": "To do",
+          "IN_PROGRESS": "In progress",
+          "DONE": "Done",
+          "CANCELLED": "Cancelled"
+        },
+        "priority": {
+          "LOW": "Low",
+          "MEDIUM": "Medium",
+          "HIGH": "High",
+          "HIGHEST": "Urgent"
+        },
+        "legend": {
+          "dueOnly": "Due date only",
+          "startOnly": "Start date only",
+          "overdue": "Overdue"
+        },
+        "tooltip": {
+          "duration": "{count, plural, one {# day} other {# days}}",
+          "assignee": "Assignee",
+          "priority": "Priority",
+          "status": "Status",
+          "dates": "Dates"
+        },
+        "range": "{start} – {end}",
+        "itemCount": "{count, plural, one {# task} other {# tasks}}",
+        "keyboardHint": "Keyboard: select a row, then Shift + ←/→ moves the task and Shift + Ctrl + ←/→ changes its due date.",
+        "rescheduled": "{key} new dates: {dates}"
       },
       "board": {
         "title": "Kanban Board",
@@ -409,7 +727,13 @@
         },
         "noActiveSprintTitle": "No active sprint found",
         "noActiveSprintDescription": "Start a sprint to see your tasks in the board view.",
-        "noSprintDate": "No sprint dates set"
+        "noSprintDate": "No sprint dates set",
+        "overdueDays": "{count}d overdue",
+        "daysLeft": "{count}d left",
+        "points": "{count} pts",
+        "dropHere": "Drop here",
+        "doneRatio": "{done}/{total} tasks done",
+        "pointsRatio": "{done}/{total} points"
       },
       "calendar": {
         "title": "Calendar",
@@ -431,14 +755,30 @@
         "tasksArchived": "Tasks archived",
         "doneTasks": "Done tasks",
         "empty": "No archived tasks found.",
-        "goalLabel": "Goal"
+        "goalLabel": "Goal",
+        "statSprints": "Sprints completed",
+        "statDone": "Tasks done",
+        "statCompletion": "Completion",
+        "searchPlaceholder": "Search sprints",
+        "noResults": "No sprint matches your search.",
+        "noTasks": "This sprint had no tasks.",
+        "noDates": "No dates set",
+        "unknownMonth": "No date",
+        "emptyTitle": "No completed sprints yet",
+        "emptyDescription": "Finished sprints will show up here."
+      },
+      "taskStatus": {
+        "TODO": "To do",
+        "IN_PROGRESS": "In progress",
+        "DONE": "Done",
+        "CANCELLED": "Cancelled"
       }
     },
     "error": {
       "notFound": "Project not found"
-    }
+    },
+    "joinSuccess": "You joined the project! You now have access to it."
   },
-
   "Auth": {
     "SignIn": {
       "title": "Sign in to Planora",
@@ -461,9 +801,11 @@
     "buttons": {
       "googleSignIn": "Sign in with Google",
       "googleSignUp": "Sign up with Google",
-      "signIn": "Sign In",
-      "signUp": "Sign Up",
-      "or": "OR"
+      "signIn": "Sign in",
+      "signUp": "Sign up",
+      "or": "OR",
+      "githubSignIn": "Sign in with GitHub",
+      "githubSignUp": "Sign up with GitHub"
     },
     "aria": {
       "showPassword": "Show password",
@@ -481,7 +823,7 @@
       "verifyBtn": "Verify",
       "noCode": "Didn't receive the code?",
       "resendBtn": "Resend",
-      "resendTimer": "resend ({time}s)",
+      "resendTimer": "Resend ({time}s)",
       "success": "Account verified! Please sign in.",
       "resendSuccess": "New code sent!",
       "errors": {
@@ -492,16 +834,19 @@
     },
     "Form": {
       "validation": {
-        "password": "Password must be at least 6 characters, contain 1 uppercase letter and 1 number"
+        "password": "Password must be at least 6 characters and contain 1 uppercase letter, 1 lowercase letter and 1 number"
       },
       "success": {
-        "signIn": "Login successful!",
+        "signIn": "Signed in successfully!",
         "signUp": "Registration successful! Please enter the code sent to your email."
       },
       "errors": {
         "signUpDefault": "An error occurred during registration",
         "unexpected": "An unexpected error occurred",
-        "signInFailed": "Invalid email or password"
+        "signInFailed": "Invalid email or password",
+        "oauthDenied": "Sign-in was blocked. If you used GitHub, make sure your primary email is verified on GitHub.",
+        "oauthFailed": "Sign-in failed. Please try again.",
+        "oauthSetup": "This sign-in method isn't set up on the server yet. Try another one or contact the admin."
       }
     }
   },
@@ -548,14 +893,20 @@
       "title": "Add Member: {projectName}"
     },
     "header": {
-      "title": "Add People",
-      "projectLabel": "{projectName} project"
+      "title": "Invite to Project",
+      "projectLabel": "{projectName} project",
+      "description": "Share an invite link or select people directly to add them.",
+      "selectedCount": "{count} selected"
     },
     "search": {
       "placeholder": "Search by name or email...",
+      "helper": "You can review current members first, or share an invite link so new people can join quickly.",
       "loading": "Loading...",
       "noResults": "No results found",
+      "noResultsDescription": "No users matched these criteria.",
       "noMembers": "No members yet",
+      "emptyStateTitle": "No members yet",
+      "emptyStateDescription": "Add the first member with the search box above.",
       "titles": {
         "searchResults": "Search Results",
         "existingMembers": "Existing Members"
@@ -569,25 +920,32 @@
     "footer": {
       "selectedCount": "{count} selected",
       "memberCount": "{count} members",
+      "inviteHint": "Share an invite link to bring in new members quickly.",
       "close": "Close",
-      "add": "Add"
+      "add": "Add",
+      "shareLink": "Share Link"
+    },
+    "invite": {
+      "title": "Project invite link",
+      "description": "People can join this project with this link. You can copy and share it right away.",
+      "copy": "Copy",
+      "copied": "Copied",
+      "copyFailed": "Could not copy the invite link.",
+      "generate": "Create invite link",
+      "generating": "Creating...",
+      "generateFailed": "Could not create an invite link.",
+      "expiresNote": "Valid for 7 days. Anyone with the link can sign in and join the project.",
+      "adminOnly": "Only the project owner and admins can create invite links.",
+      "revokeAll": "Revoke all invite links",
+      "revoking": "Revoking...",
+      "revoked": "Active invite links have been revoked.",
+      "revokeFailed": "Could not revoke invite links."
     }
   },
   "ProjectList": {
     "title": "Projects",
     "createButton": "Create Project",
     "searchPlaceholder": "Search projects...",
-    "columns": {
-      "name": "Name",
-      "key": "Key",
-      "members": "Members",
-      "lead": "Lead",
-      "tasks": "Task Count",
-      "unassigned": "Unassigned"
-    },
-    "hoverCard": {
-      "viewProfile": "View Profile"
-    },
     "memberManagement": {
       "leader": "Leader",
       "admin": "Admin",
@@ -600,10 +958,79 @@
         "cancel": "Cancel",
         "confirm": "Yes, Remove",
         "deleting": "Removing..."
+      },
+      "member": "Member",
+      "you": "You",
+      "joined": "Joined {date}",
+      "searchPlaceholder": "Search members...",
+      "filters": {
+        "all": "All",
+        "admins": "Admins",
+        "members": "Members"
+      },
+      "summary": "{count} members",
+      "empty": "No members match your search.",
+      "addMember": "Add member",
+      "rolesTitle": "Roles and permissions",
+      "roles": {
+        "leader": {
+          "title": "Leader",
+          "description": "Manages everything: settings, roles, removing members, ownership transfer and deleting the project."
+        },
+        "admin": {
+          "title": "Admin",
+          "description": "Invites members, assigns tasks, manages sprints and edits all tasks."
+        },
+        "member": {
+          "title": "Member",
+          "description": "Creates tasks, edits tasks assigned to them and comments."
+        }
       }
+    },
+    "subtitle": "{count} projects",
+    "subtitleFiltered": "{shown} of {count} projects",
+    "filters": {
+      "all": "All",
+      "favorites": "Favorites",
+      "owned": "I lead",
+      "joined": "I joined"
+    },
+    "sort": {
+      "label": "Sort",
+      "updated": "Recently updated",
+      "name": "Name (A-Z)",
+      "tasks": "Task count",
+      "progress": "Progress"
+    },
+    "view": {
+      "grid": "Card view",
+      "list": "List view"
+    },
+    "card": {
+      "progress": "{done}/{total} tasks done",
+      "noTasks": "No tasks yet",
+      "open": "{count} open",
+      "overdue": "{count} overdue",
+      "members": "{count} members",
+      "updated": "Updated {time}",
+      "lead": "Lead: {name}"
+    },
+    "roles": {
+      "OWNER": "Leader",
+      "ADMIN": "Admin",
+      "MEMBER": "Member"
+    },
+    "empty": {
+      "title": "You have no projects yet",
+      "description": "Create your first project, plan your tasks and invite your team.",
+      "cta": "Create your first project"
+    },
+    "noResults": {
+      "title": "No matching projects",
+      "description": "Try changing your search or filter.",
+      "clear": "Clear filters"
     }
   },
-
   "DataTable": {
     "noResults": "No results found.",
     "pagination": {
@@ -629,74 +1056,87 @@
       "change": "Change"
     }
   },
- "ProjectInitialization": {
-  "projectCard": {
+  "ProjectInitialization": {
+    "projectCard": {
       "progress": "Progress",
       "noMembers": "No members",
       "addNewProject": "Add New Project"
     },
-  "loadingWorkspace": "Preparing your workspace...",
-  "defaultUser": "User",
-  "greeting": "Hello, {name}!",
-  "activeSummary": "Here is the summary of your work today.",
-  "subGreeting": "Welcome to your workspace. Create a project to get started.",
-  "kpi": {
-    "openTasks": "Open Tasks",
-    "criticalTasks": "critical priority",
-    "upcoming": "Upcoming",
-    "dueThisWeek": "Due this week",
-    "announcements": "Announcements",
-    "unreadMessages": "Unread messages"
-  },
-  "recentActivitiesPlaceholder": "Recent activities will appear here...",
-  "quickStart": {
-    "title": "Quick Start",
-    "description": "Start working immediately by creating a new project or inviting your team members."
-  },
-  "actions": {
-    "createProject": {
-      "title": "Create Project",
-      "description": "Start a new workspace and organize your tasks."
+    "loadingWorkspace": "Preparing your workspace...",
+    "defaultUser": "User",
+    "greeting": "Hello, {name}!",
+    "activeSummary": "Here is the summary of your work today.",
+    "subGreeting": "Welcome to your workspace. Create a project to get started.",
+    "kpi": {
+      "openTasks": "Open Tasks",
+      "criticalTasks": "critical priority",
+      "upcoming": "Upcoming",
+      "dueThisWeek": "Due this week",
+      "announcements": "Announcements",
+      "unreadMessages": "Unread messages"
     },
-    "inviteTeam": {
-      "title": "Invite Team",
-      "description": "Start collaborating with your team members."
+    "recentActivitiesPlaceholder": "Recent activities will appear here...",
+    "quickStart": {
+      "title": "Quick Start",
+      "description": "Start working immediately by creating a new project or inviting your team members."
     },
-    "completeProfile": {
+    "actions": {
+      "createProject": {
+        "title": "Create Project",
+        "description": "Start a new workspace and organize your tasks."
+      },
+      "inviteTeam": {
+        "title": "Invite Team",
+        "description": "Start collaborating with your team members."
+      },
+      "completeProfile": {
         "title": "Customize Your Profile",
         "description": "Upload a profile picture, manage notification settings, and personalize your workspace."
       }
-  },
-  "footerNote": "Need help? Check out the documentation.",
-  "projectSwitcher": {
-    "label": "Switch project"
-  },
-  "invite": {
-    "bannerTitle": "{from} invited you",
-    "bannerDesc": "You have been invited to join a project. Accept to join the workspace.",
-    "accept": "Accept",
-    "decline": "Decline",
-    "accepting": "Accepting...",
-    "declining": "Declining..."
-  },
-  "onboarding": {
-    "title": "Getting started",
-    "steps": {
-      "createProject": "Create your first project",
-      "inviteTeam": "Invite your team",
-      "createFirstIssue": "Create your first task",
-      "connectRepo": "Connect a repository or import a template"
-    }
-  },
-  "sidebar": {
-    "activeProjects": "Active Projects",
+    },
+    "footerNote": "Need help? Check out the documentation.",
+    "projectSwitcher": {
+      "label": "Switch project"
+    },
+    "invite": {
+      "bannerTitle": "{from} invited you",
+      "bannerDesc": "You have been invited to join a project. Accept to join the workspace.",
+      "accept": "Accept",
+      "decline": "Decline",
+      "accepting": "Accepting...",
+      "declining": "Declining..."
+    },
+    "onboarding": {
+      "title": "Getting started",
+      "steps": {
+        "createProject": "Create your first project",
+        "inviteTeam": "Invite your team",
+        "createFirstIssue": "Create your first task",
+        "connectRepo": "Connect a repository or import a template"
+      }
+    },
+    "sidebar": {
+      "activeProjects": "Active Projects",
       "lastUpdated": "Last updated: {time}",
-    "viewAll": "View All",
-    "noProject": {
-      "title": "No projects yet",
-      "description": "Your active projects will be listed here. Create a new project to get started."
-    }
-  }
+      "viewAll": "View All",
+      "noProject": {
+        "title": "No projects yet",
+        "description": "Your active projects will be listed here. Create a new project to get started."
+      }
+    },
+    "stats": {
+      "projects": "{count, plural, one {<strong>#</strong> project} other {<strong>#</strong> projects}}",
+      "openTasks": "{count, plural, one {<strong>#</strong> open task} other {<strong>#</strong> open tasks}}",
+      "dueThisWeek": "<strong>{count}</strong> due this week"
+    },
+    "yourProjects": "Your projects",
+    "viewAll": "View all",
+    "empty": {
+      "title": "Your workspace is empty",
+      "description": "You don't have any projects yet. Create a project to start managing your work.",
+      "configureSettings": "Configure Settings"
+    },
+    "loadError": "Could not load data."
   },
   "ChangeOwnerDialog": {
     "trigger": "Change Owner",
@@ -726,13 +1166,9 @@
     "label": "Select Language"
   },
   "ProjectSettings": {
-    "title": "Settings",
-    "description": "Manage project settings and team memberships here.",
+    "title": "Project settings",
+    "description": "Manage project details, the team and access in one place.",
     "notFound": "Project not found.",
-    "tabs": {
-      "general": "General",
-      "members": "Members & Access"
-    },
     "General": {
       "title": "Project Identity",
       "description": "Visible name, icon, and basic settings of your project."
@@ -749,6 +1185,49 @@
       "owner": "Workspace Owner",
       "change": "Change",
       "save": "Save Changes"
+    },
+    "yourRole": "Your role",
+    "sections": {
+      "general": "Project details",
+      "team": "Team & access",
+      "invites": "Invites",
+      "danger": "Danger zone"
+    },
+    "readOnly": "Only the leader can change project details. You are viewing them read-only.",
+    "invites": {
+      "title": "Invite links",
+      "description": "People who use a link sign in and join the project with the role you choose.",
+      "roleLabel": "Role on joining",
+      "roleMember": "Member",
+      "roleAdmin": "Admin",
+      "create": "Create link",
+      "creating": "Creating...",
+      "newLink": "New link (shown only now)",
+      "copy": "Copy",
+      "copied": "Copied",
+      "active": "Active invites",
+      "none": "No active invites.",
+      "meta": "Created by {name} · valid until {date}",
+      "revoke": "Revoke",
+      "revokeAll": "Revoke all",
+      "revoked": "Invite revoked.",
+      "error": "Could not complete the action.",
+      "adminRoleOnlyOwner": "Only the leader can create admin invites."
+    },
+    "danger": {
+      "leaveTitle": "Leave project",
+      "leaveDescription": "You lose access and your task assignments are cleared.",
+      "leaveOwnerHint": "You can't leave as the leader. Transfer ownership first.",
+      "leaveButton": "Leave project",
+      "leaveConfirm": "Yes, leave",
+      "leaveSuccess": "You left the project.",
+      "cancel": "Cancel",
+      "deleteTitle": "Delete project",
+      "deleteDescription": "The project, its tasks, sprints and memberships are permanently deleted. This cannot be undone.",
+      "deleteButton": "Delete project",
+      "deleteConfirmLabel": "Type the project name to confirm: {name}",
+      "deleteConfirm": "Permanently delete project",
+      "deleting": "Deleting..."
     }
   },
   "TaskDetail": {
@@ -761,6 +1240,7 @@
       "status": "STATUS",
       "assignee": "ASSIGNEE",
       "priority": "PRIORITY",
+      "startDate": "START DATE",
       "dueDate": "DUE DATE",
       "storyPoints": "STORY POINTS",
       "description": "DESCRIPTION",
@@ -810,9 +1290,12 @@
       "deleting": "Deleting...",
       "success": "Task deleted.",
       "error": "Task could not be deleted."
+    },
+    "errors": {
+      "startAfterDue": "Start date can't be after the due date.",
+      "updateFailed": "Couldn't update the task."
     }
-  }
-  ,
+  },
   "ProjectSummary": {
     "stats": {
       "totalTasks": "Total Tasks",
@@ -836,7 +1319,10 @@
       "noGoal": "No sprint goal has been set.",
       "progress": "Progress",
       "scope": "Scope",
-      "doneRatio": "{done}/{total} tasks completed"
+      "doneRatio": "{done}/{total} tasks completed",
+      "planned": "Planned sprints",
+      "taskCount": "{count, plural, =1 {1 task} other {# tasks}}",
+      "completedCount": "{count} sprints completed"
     },
     "status": {
       "todo": "{count} to do",
@@ -870,7 +1356,6 @@
       "upcomingTitle": "Upcoming",
       "upcomingEmpty": "No upcoming dates"
     }
-    
   },
   "IssueFilters": {
     "searchPlaceholder": "Search tasks...",
@@ -883,6 +1368,126 @@
     "resultCount": "{count} tasks shown",
     "clearFilters": "Clear filters",
     "unknownUser": "Unknown user"
+  },
+  "InvitePage": {
+    "joining": "Joining the project...",
+    "redirectingToSignIn": "Redirecting you to sign in to accept the invite...",
+    "invalid": "This invite link is invalid or has been revoked.",
+    "expired": "This invite link has expired. Ask a project admin for a new one.",
+    "error": "Could not accept the invite. Please try again.",
+    "backToProjects": "Back to my projects"
+  },
+  "Notifications": {
+    "reminder": {
+      "OVERDUE": {
+        "title": "Task overdue",
+        "message": "{code} is past its due date.",
+        "dueSuffix": "overdue"
+      },
+      "DUE_TODAY": {
+        "title": "Due today",
+        "message": "{code} is due today.",
+        "dueSuffix": "today"
+      },
+      "DUE_TOMORROW": {
+        "title": "Due tomorrow",
+        "message": "{code} is due tomorrow.",
+        "dueSuffix": "tomorrow"
+      },
+      "DUE_IN_3_DAYS": {
+        "title": "Due date approaching",
+        "message": "{code} is due in 3 days.",
+        "dueSuffix": "in 3 days"
+      }
+    },
+    "status": {
+      "TODO": "To Do",
+      "IN_PROGRESS": "In Progress",
+      "DONE": "Done",
+      "CANCELLED": "Cancelled"
+    },
+    "reminderEmail": {
+      "subject": "Upcoming task: {title}",
+      "heading": "Task reminder",
+      "greeting": "Hi {name},",
+      "defaultName": "Planora user",
+      "intro": "Here is a reminder for the task <strong>{title}</strong>.",
+      "project": "Project",
+      "status": "Status",
+      "due": "Due",
+      "viewTask": "View task",
+      "footer": "This notification was sent automatically for tasks with an upcoming due date."
+    },
+    "verificationEmail": {
+      "subject": "Verify your Planora account",
+      "heading": "Welcome!",
+      "body": "Use the verification code below to secure your Planora account:",
+      "ignore": "If you didn't request this code, you can ignore this email."
+    }
+  },
+  "Dashboard": {
+    "loading": "Preparing your overview...",
+    "defaultUser": "User",
+    "greeting": "Hello, {name}!",
+    "createProject": "Create project",
+    "summary": {
+      "clear": "You have no open tasks assigned.",
+      "open": "You have {open} open tasks.",
+      "overdue": "You have {open} open tasks, {overdue} overdue."
+    },
+    "empty": {
+      "title": "You have no projects yet",
+      "description": "Create your first project and keep tasks and team in one place.",
+      "profile": "Edit your profile"
+    },
+    "stats": {
+      "open": "Your open tasks",
+      "overdue": "Overdue",
+      "week": "Due this week",
+      "done": "Done in the last 7 days"
+    },
+    "tasks": {
+      "title": "My tasks",
+      "empty": "No open tasks are assigned to you. Pick one up from a project or create a new task.",
+      "inProgress": "In progress",
+      "more": "+{count} more in your projects",
+      "groups": {
+        "overdue": "Overdue",
+        "week": "This week",
+        "later": "Later",
+        "none": "No date"
+      }
+    },
+    "sprints": {
+      "title": "Active sprints",
+      "empty": "No active sprint right now.",
+      "progress": "{done}/{total} tasks",
+      "daysLeft": "{count, plural, =0 {Ends today} =1 {1 day left} other {# days left}}",
+      "overdue": "{count} days overdue"
+    },
+    "activity": {
+      "title": "Recent activity",
+      "empty": "No activity yet.",
+      "someone": "Someone",
+      "types": {
+        "ISSUE_CREATED": "created a task",
+        "ISSUE_UPDATED": "updated a task",
+        "STATUS_CHANGED": "changed the status",
+        "ASSIGNEE_CHANGED": "changed the assignee",
+        "DUE_DATE_CHANGED": "changed the due date",
+        "SPRINT_CHANGED": "changed the sprint",
+        "LABELS_CHANGED": "changed the labels",
+        "PRIORITY_CHANGED": "changed the priority",
+        "TITLE_CHANGED": "changed the title",
+        "DESCRIPTION_EDITED": "edited the description",
+        "COMMENT_ADDED": "commented"
+      }
+    },
+    "projects": {
+      "title": "Your projects",
+      "viewAll": "All projects",
+      "open": "{count} open",
+      "members": "{count, plural, =0 {No members} =1 {1 member} other {# members}}"
+    }
   }
 }
-
