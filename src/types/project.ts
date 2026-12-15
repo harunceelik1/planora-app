@@ -8,6 +8,8 @@ export type Project = {
   createdAt: string;
   updatedAt: string;
   image: string;
+  icon?: string | null;
+  color?: string | null;
   owner: {
     name: string;
     email?: string;
@@ -19,6 +21,7 @@ export type Project = {
     members: number;
   };
   isFavorite: boolean;
+  myRole?: "OWNER" | "ADMIN" | "MEMBER";
 
   sprints: Sprint[];
   issues: Issue[]; // Tüm görevler (sprintId ile backlog / sprint ayrımı)
@@ -48,6 +51,7 @@ export interface Issue {
   updatedAt: string;
   projectId: string;
 
+  startDate?: string | Date | null;
   dueDate?: string | Date | null;
 
   // 2. Story Points (UI'da "Estimate" yazdığımız yer için)

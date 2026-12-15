@@ -4,12 +4,12 @@ import { db } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { getServerSession } from "next-auth"; // 👈 NextAuth'dan bunu çekiyoruz
 import { authOptions } from "@/lib/auth-options";
+import { getProjectMembership } from "@/lib/project-access";
 
 export const toggleFavoriteProject = async (projectId: string) => {
   // 1. Session'ı direkt burada, manuel olarak alıyoruz
   const session = await getServerSession(authOptions);
   const user = session?.user;
-  console.log("USERss", user);
 
   // 2. Kullanıcı kontrolü (ID var mı?)
   if (!user || !user.id) {
@@ -34,7 +34,10 @@ export const toggleFavoriteProject = async (projectId: string) => {
       },
     });
   } else {
-    // Yoksa ekle (Favoriye al)
+    // Yoksa ekle (Favoriye al) — sadece üyesi olunan projeler favorilenebilir.
+    if (!(await getProjectMembership(projectId, user.id))) {
+      throw new Error("Bu projeye erişiminiz yok.");
+    }
     await db.favoriteProject.create({
       data: {
         userId: user.id,

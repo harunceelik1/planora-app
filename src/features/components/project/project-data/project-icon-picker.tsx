@@ -8,12 +8,12 @@ import {
 } from "@/components/ui/popover";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Loader2, Upload, Smile, Image as ImageIcon } from "lucide-react";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useUploadThing } from "@/lib/uploadthing";
 import { toast } from "react-toastify";
 import { cn } from "@/lib/utils";
-import * as Icons from "lucide-react";
-import { PRESET_COLORS, PRESET_ICONS } from "@/constants/project";
+import { PRESET_COLORS } from "@/constants/project";
+import { ProjectAvatar, ProjectIcon, PROJECT_ICON_NAMES } from "@/components/project-icon";
+import { DEFAULT_PROJECT_COLOR } from "@/constants/project";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 // 👇 1. IMPORT ET
@@ -41,7 +41,7 @@ export function ProjectIconPicker({
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const activeIcon = currentIcon || "Layout";
-  const activeColor = currentColor || "#2563EB";
+  const activeColor = currentColor || DEFAULT_PROJECT_COLOR;
 
   const { startUpload, isUploading } = useUploadThing("projectImage", {
     onClientUploadComplete: (res) => {
@@ -62,40 +62,18 @@ export function ProjectIconPicker({
     }
   };
 
-  const RenderIcon = ({
-    iconName,
-    className,
-  }: {
-    iconName: string;
-    className?: string;
-  }) => {
-    // @ts-ignore
-    const IconComponent = Icons[iconName] || Icons.Layout;
-    return <IconComponent className={className} />;
-  };
-
   return (
     <Popover open={isOpen} onOpenChange={setIsOpen}>
       <PopoverTrigger asChild>
         <div className="relative group cursor-pointer w-fit">
-          {image ? (
-            <Avatar className="h-24 w-24 rounded-xl border-2 border-dashed border-slate-200 hover:border-slate-300 transition-colors">
-              <AvatarImage src={image} className="object-cover rounded-xl" />
-              <AvatarFallback className="rounded-xl">
-                <Spinner className="size-8" />
-              </AvatarFallback>
-            </Avatar>
-          ) : (
-            <div
-              className="h-24 w-24 rounded-xl flex items-center justify-center border-2 border-transparent shadow-sm transition-transform group-hover:scale-105"
-              style={{ backgroundColor: activeColor }}
-            >
-              <RenderIcon
-                iconName={activeIcon}
-                className="h-10 w-10 text-white"
-              />
-            </div>
-          )}
+          <ProjectAvatar
+            image={image}
+            icon={activeIcon}
+            color={activeColor}
+            name={name}
+            size="xl"
+            className="transition-transform group-hover:scale-105"
+          />
 
           {/* Hover Overlay */}
           <div className="absolute inset-0 flex items-center justify-center bg-black/40 text-white text-xs font-medium opacity-0 group-hover:opacity-100 rounded-xl transition-opacity">
@@ -158,7 +136,7 @@ export function ProjectIconPicker({
                 {t("sections.icon")} {/* Çeviri: Simge */}
               </span>
               <div className="grid grid-cols-6 gap-2 max-h-[160px] overflow-y-auto pr-1 custom-scrollbar">
-                {PRESET_ICONS.map((icon) => (
+                {PROJECT_ICON_NAMES.map((icon) => (
                   <button
                     key={icon}
                     onClick={() =>
@@ -170,7 +148,7 @@ export function ProjectIconPicker({
                         "bg-slate-100 border-slate-300 text-blue-600"
                     )}
                   >
-                    <RenderIcon
+                    <ProjectIcon
                       iconName={icon}
                       className="h-5 w-5 text-current"
                     />

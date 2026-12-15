@@ -1,3 +1,7 @@
+/** Rengi seçilmemiş projelerin her yerde aynı görünmesi için tek varsayılan. */
+export const DEFAULT_PROJECT_COLOR = "#2563EB";
+export const DEFAULT_PROJECT_ICON = "Layout";
+
 export const PRESET_COLORS = [
   "#FF5733",
   "#33FF57",
@@ -16,22 +20,3 @@ export const PRESET_COLORS = [
   "#5E35B1",
 ];
 
-export const PRESET_ICONS = [
-  "Zap",
-  "Home",
-  "Layout",
-  "Star",
-  "Heart",
-  "Briefcase",
-  "DollarSign",
-  "Crown",
-  "Award",
-  "Brain",
-  "Layers",
-  "PenTool",
-  "Settings",
-  "Users",
-  "Smile",
-  "Sun",
-  "Moon",
-];

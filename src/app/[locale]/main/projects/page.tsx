@@ -6,6 +6,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { ProjectList } from "@/features/components/project/project-list";
 import { Button } from "@/components/ui/button";
 import { useTranslations } from "next-intl";
+import { ROUTES } from "@/constants/routest";
 
 const fetcher = async (url: string) => {
   const res = await fetch(url);
@@ -55,7 +56,7 @@ export default function Projects() {
 
           {errorMessage.includes("Giriş") ||
           errorMessage.includes("Unauthorized") ? (
-            <Link href="/auth/sign-in">
+            <Link href={ROUTES.SIGN_IN}>
               <Button className="w-full bg-blue-600 hover:bg-blue-700">
                 {t("error.signInButton")}
               </Button>

@@ -33,6 +33,7 @@ import { useDeleteProject } from "@/hooks/useDeleteProject";
 import { Spinner } from "@/components/ui/spinner";
 // 👇 2. Translation importu
 import { useTranslations } from "next-intl";
+import { ROUTES } from "@/constants/routest";
 
 interface ProjectActionsProps {
   projectId: string;
@@ -94,7 +95,7 @@ export function ProjectActions({
           <DropdownMenuGroup>
             <DropdownMenuItem asChild>
               <Link
-                href={`/main/projects/${projectId}/settings`}
+                href={ROUTES.PROJECTS.SETTINGS(projectId)}
                 className="py-2.5 cursor-pointer focus:bg-muted w-full flex items-center"
               >
                 <Settings className="mr-3 h-4 w-4 text-muted-foreground" />

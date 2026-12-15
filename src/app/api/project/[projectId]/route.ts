@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth-options";
 import { db } from "@/lib/prisma";
+import { getProjectMembership } from "@/lib/project-access";
 
 interface RouteParams {
   params: Promise<{ projectId: string }>;
@@ -9,11 +10,16 @@ interface RouteParams {
 
 export async function GET(request: Request, { params }: RouteParams) {
   const session = await getServerSession(authOptions);
-  if (!session) {
+  if (!session?.user?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   const { projectId } = await params;
+
+  // Proje detayları (görevler, üyelerin e-postaları) sadece üyelere açıktır.
+  if (!(await getProjectMembership(projectId, session.user.id))) {
+    return NextResponse.json({ error: "Bulunamadı" }, { status: 404 });
+  }
 
   const baseInclude = {
     sprints: {
@@ -31,6 +37,7 @@ export async function GET(request: Request, { params }: RouteParams) {
       select: {
         id: true,
         role: true,
+        createdAt: true,
         user: {
           select: {
             id: true,
@@ -67,6 +74,7 @@ export async function GET(request: Request, { params }: RouteParams) {
             assigneeId: true,
             createdAt: true,
             updatedAt: true,
+            startDate: true,
             dueDate: true,
             storyPoints: true,
             reporterId: true,
@@ -105,6 +113,7 @@ export async function GET(request: Request, { params }: RouteParams) {
             assigneeId: true,
             createdAt: true,
             updatedAt: true,
+            startDate: true,
             dueDate: true,
             storyPoints: true,
             reporterId: true,
@@ -146,6 +155,17 @@ export async function PATCH(request: Request, { params }: RouteParams) {
     const body = await request.json();
     const { name, ownerId, key, image, icon, color } = body;
 
+    // Ad ve anahtar doğrulaması (boş bırakılırsa değişmez).
+    if (name !== undefined && (typeof name !== "string" || !name.trim() || name.trim().length > 60)) {
+      return NextResponse.json({ error: "Proje adı 1-60 karakter olmalıdır." }, { status: 400 });
+    }
+    if (key !== undefined && (typeof key !== "string" || !/^[A-Z0-9]{1,5}$/.test(key.trim().toUpperCase()))) {
+      return NextResponse.json(
+        { error: "Proje anahtarı 1-5 harf veya rakamdan oluşmalıdır." },
+        { status: 400 },
+      );
+    }
+
     const existingProject = await db.project.findUnique({
       where: { id: projectId },
       select: { ownerId: true },
@@ -164,14 +184,28 @@ export async function PATCH(request: Request, { params }: RouteParams) {
 
     const oldOwnerId = existingProject.ownerId;
 
+    // Yeni sahip, projenin mevcut bir üyesi olmak zorundadır.
+    if (ownerId && ownerId !== oldOwnerId) {
+      const target = await db.projectMember.findFirst({
+        where: { projectId, userId: ownerId },
+        select: { id: true },
+      });
+      if (!target) {
+        return NextResponse.json(
+          { error: "Yeni sahip projenin üyesi olmalıdır." },
+          { status: 400 },
+        );
+      }
+    }
+
     if (ownerId && ownerId !== oldOwnerId) {
       const result = await db.$transaction([
         db.project.update({
           where: { id: projectId },
           data: {
             ownerId,
-            ...(name && { projectName: name }),
-            ...(key && { projectKey: key }),
+            ...(name && { projectName: name.trim() }),
+            ...(key && { projectKey: key.trim().toUpperCase() }),
             ...(image !== undefined && { image }),
             ...(icon !== undefined && { icon }),
             ...(color !== undefined && { color }),
@@ -199,8 +233,8 @@ export async function PATCH(request: Request, { params }: RouteParams) {
     const simpleUpdate = await db.project.update({
       where: { id: projectId },
       data: {
-        ...(name && { projectName: name }),
-        ...(key && { projectKey: key }),
+        ...(name && { projectName: name.trim() }),
+        ...(key && { projectKey: key.trim().toUpperCase() }),
         ...(image !== undefined && { image }),
         ...(icon !== undefined && { icon }),
         ...(color !== undefined && { color }),
@@ -209,29 +243,50 @@ export async function PATCH(request: Request, { params }: RouteParams) {
 
     return NextResponse.json(simpleUpdate);
   } catch (error) {
+    // projectKey benzersizdir: başka bir projede kullanılıyorsa 500 yerine anlaşılır hata dön.
+    if (typeof error === "object" && error && "code" in error && (error as { code?: string }).code === "P2002") {
+      return NextResponse.json({ error: "Bu proje anahtarı zaten kullanılıyor." }, { status: 409 });
+    }
     console.error("Güncelleme hatası:", error);
     return NextResponse.json({ error: "İşlem başarısız" }, { status: 500 });
   }
 }
 
 export async function DELETE(request: Request, { params }: RouteParams) {
-  const session = await getServerSession(authOptions);
-  const currentUserId = session?.user?.id as string | undefined;
+  try {
+    const session = await getServerSession(authOptions);
+    const currentUserId = session?.user?.id as string | undefined;
 
-  if (!currentUserId) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    if (!currentUserId) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const { projectId } = await params;
+    const project = await db.project.findUnique({
+      where: { id: projectId },
+      select: { ownerId: true },
+    });
+
+    if (!project) {
+      return NextResponse.json({ error: "Proje bulunamadı" }, { status: 404 });
+    }
+
+    if (project.ownerId !== currentUserId) {
+      return NextResponse.json(
+        { error: "Sadece proje sahibi silebilir" },
+        { status: 403 },
+      );
+    }
+
+    // IssueActivity tablosunda cascade olmayan kayıtlar proje silmeyi engellemesin.
+    await db.$transaction([
+      db.issueActivity.deleteMany({ where: { projectId } }),
+      db.project.delete({ where: { id: projectId } }),
+    ]);
+
+    return NextResponse.json({ message: "Silindi" });
+  } catch (error) {
+    console.error("Proje silme hatası:", error);
+    return NextResponse.json({ error: "Proje silinemedi" }, { status: 500 });
   }
-
-  const { projectId } = await params;
-  const project = await db.project.findUnique({ where: { id: projectId } });
-
-  if (project?.ownerId !== currentUserId) {
-    return NextResponse.json(
-      { error: "Sadece proje sahibi silebilir" },
-      { status: 403 },
-    );
-  }
-
-  await db.project.delete({ where: { id: projectId } });
-  return NextResponse.json({ message: "Silindi" });
 }

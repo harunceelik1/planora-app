@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/routing";
 import { toast } from "react-toastify"; // Kullandığınız toast kütüphanesi
 import { ROUTES } from "@/constants/routest";
 

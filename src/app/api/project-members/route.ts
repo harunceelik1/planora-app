@@ -1,18 +1,23 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/prisma";
+import { Role } from "@prisma/client";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth-options";
+import { getProjectMembership } from "@/lib/project-access";
 
 export async function GET(req: Request) {
   try {
     const session = await getServerSession(authOptions);
-    if (!session) {
+    if (!session?.user?.id) {
       return NextResponse.json({ error: "Yetkisiz işlem" }, { status: 401 });
     }
     const { searchParams } = new URL(req.url);
     const projectId = searchParams.get("projectId");
     if (!projectId) {
       return NextResponse.json({ error: "Eksik parametre" }, { status: 400 });
+    }
+    if (!(await getProjectMembership(projectId, session.user.id))) {
+      return NextResponse.json({ error: "Proje bulunamadı" }, { status: 404 });
     }
     const members = await db.projectMember.findMany({
       where: { projectId: projectId },
@@ -31,7 +36,8 @@ export async function POST(req: Request) {
   try {
     // 1. Oturum Kontrolü
     const session = await getServerSession(authOptions);
-    if (!session) {
+    const currentUserId = session?.user?.id;
+    if (!currentUserId) {
       return NextResponse.json({ error: "Yetkisiz işlem" }, { status: 401 });
     }
 
@@ -41,18 +47,56 @@ export async function POST(req: Request) {
     if (!parsed.ok) return NextResponse.json({ error: "Invalid body", details: parsed.error }, { status: 400 });
     const { projectId, userIds } = parsed.data;
 
-    const result = await db.projectMember.createMany({
-      data: userIds.map((userId: string) => ({
-        projectId: projectId,
-        userId: userId,
-        role: "MEMBER", // Varsayılan rol
-      })),
-      skipDuplicates: true,
+    // 3. Yetki: Üyeyi yalnızca OWNER/ADMIN ekleyebilir.
+    // Kullanıcının kendi katılımı sadece davet linkiyle olur: POST /api/invites/accept
+    const membership = await getProjectMembership(projectId, currentUserId);
+    if (!membership || membership.role === Role.MEMBER) {
+      return NextResponse.json(
+        { error: "Üye eklemek için proje yöneticisi olmalısınız." },
+        { status: 403 },
+      );
+    }
+
+    // Yalnızca gerçekten var olan, silinmemiş hesaplar eklenebilir.
+    const validUsers = await db.user.findMany({
+      where: { id: { in: userIds }, email: { not: null } },
+      select: { id: true },
     });
+    const validIds = new Set(validUsers.map((u) => u.id));
+    if (validIds.size === 0) {
+      return NextResponse.json({ error: "Kullanıcı bulunamadı." }, { status: 404 });
+    }
+
+    const existingMembers = await db.projectMember.findMany({
+      where: {
+        projectId,
+        userId: { in: userIds },
+      },
+      select: { userId: true },
+    });
+
+    const existingMemberIds = new Set(existingMembers.map((member) => member.userId));
+
+    const newMembers = userIds
+      .filter((userId: string) => validIds.has(userId) && !existingMemberIds.has(userId))
+      .map((userId: string) => ({
+        projectId,
+        userId,
+        role: Role.MEMBER,
+      }));
+
+    let createdCount = 0;
+    if (newMembers.length > 0) {
+      const result = await db.projectMember.createMany({
+        data: newMembers,
+        skipDuplicates: true,
+      });
+      createdCount = result.count;
+    }
 
     return NextResponse.json({
       message: "Kullanıcılar başarıyla eklendi.",
-      count: result.count,
+      count: createdCount,
     });
   } catch (error) {
     console.error("Üye ekleme hatası:", error);
@@ -99,6 +143,11 @@ export async function PATCH(req: Request) {
         { error: "Rol dağıtmak için proje sahibi olmalısınız." },
         { status: 403 }
       );
+    }
+
+    // Rolü değişecek kişi projenin üyesi olmalı.
+    if (!(await getProjectMembership(projectId, userId))) {
+      return NextResponse.json({ error: "Üye bulunamadı" }, { status: 404 });
     }
 
     // 4. Sahip kendi rolünü bu endpointten değiştiremez (Zaten Owner)
@@ -157,31 +206,47 @@ export async function DELETE(req: Request) {
       return NextResponse.json({ error: "Proje bulunamadı." }, { status: 404 });
     }
 
-    if (project.ownerId !== session.user.id) {
-      return NextResponse.json(
-        { error: "Yetkiniz yok. Sadece proje sahibi üye çıkarabilir." },
-        { status: 403 }
-      );
-    }
+    // Herkes kendi isteğiyle projeden ayrılabilir. Başkasını lider çıkarabilir;
+    // yönetici yalnızca sıradan üyeleri (başka yöneticiyi ya da lideri değil) çıkarabilir.
+    const isSelf = userId === session.user.id;
+    const caller = await getProjectMembership(projectId, session.user.id);
+    const target = await getProjectMembership(projectId, userId);
 
-    // 2. Proje sahibi kendisini atamasın
-    if (userId === session.user.id) {
+    // 2. Lider ayrılamaz: önce sahipliği devretmeli.
+    if (isSelf && project.ownerId === session.user.id) {
       return NextResponse.json(
-        { error: "Kendinizi projeden atamazsınız." },
+        { error: "Proje sahibi ayrılamaz. Önce sahipliği devredin." },
         { status: 400 }
       );
     }
+    if (!isSelf) {
+      const allowed =
+        project.ownerId === session.user.id ||
+        (caller?.role === "ADMIN" && target?.role === "MEMBER");
+      if (!allowed) {
+        return NextResponse.json(
+          { error: "Bu üyeyi çıkarma yetkiniz yok." },
+          { status: 403 }
+        );
+      }
+    }
 
-    // 3. Üyeyi Sil (ProjectMember tablosundan)
-    // Şemanda @@unique([userId, projectId]) olduğu için Prisma 'userId_projectId' adında özel bir seçici oluşturur.
-    await db.projectMember.delete({
-      where: {
-        userId_projectId: {
-          projectId: projectId,
-          userId: userId,
-        },
-      },
-    });
+    if (!target) {
+      return NextResponse.json({ error: "Üye bulunamadı." }, { status: 404 });
+    }
+
+    // 3. Üyeyi çıkar ve ardında kalanları temizle: o projedeki atamaları kalkar,
+    // projeyi favorilerden çıkar (erişimi yokken listede görünmesin).
+    await db.$transaction([
+      db.projectMember.delete({
+        where: { userId_projectId: { projectId, userId } },
+      }),
+      db.issue.updateMany({
+        where: { projectId, assigneeId: userId },
+        data: { assigneeId: null },
+      }),
+      db.favoriteProject.deleteMany({ where: { projectId, userId } }),
+    ]);
 
     return NextResponse.json({ message: "Üye başarıyla çıkarıldı." });
   } catch (error) {

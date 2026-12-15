@@ -41,8 +41,9 @@ export async function GET(req: Request) {
 
     // --- SENARYO 1: TEK BİR PROJE DETAYI ---
     if (projectId) {
-      const project = await db.project.findUnique({
-        where: { id: projectId },
+      // Sadece üye olunan proje döner; değilse 404 (findFirst + üyelik filtresi).
+      const project = await db.project.findFirst({
+        where: { id: projectId, members: { some: { userId } } },
         include: {
           owner: { select: { id: true, name: true, image: true, email: true } },
           members: {
@@ -64,7 +65,8 @@ export async function GET(req: Request) {
     // --- SENARYO 2: SADECE FAVORİ PROJELER ---
     if (isFavorite) {
       const favorites = await db.favoriteProject.findMany({
-        where: { userId: userId },
+        // Projeden çıkarılan kullanıcının eski favorisi proje bilgisini sızdırmasın.
+        where: { userId: userId, project: { members: { some: { userId } } } },
         include: {
           project: {
             include: {
@@ -106,13 +108,13 @@ export async function GET(req: Request) {
         },
         // 👇 BURASI GÜNCELLENDİ (Eskiden user: true diyip her şeyi çekiyordu)
         members: membersSelectConfig,
+        // Bu liste sol menü ve ana sayfa için kullanılır; ana sayfa sadece ilerleme yüzdesi,
+        // açık görev sayısı ve bu hafta bitenler için durum ve bitiş tarihine bakar.
+        // Kullanılmayan alanlar gönderilmez (proje büyüdükçe cevap şişmesin).
         issues: {
           select: {
-            id: true,
             status: true,
-            priority: true,
             dueDate: true,
-            storyPoints: true,
           },
         },
         _count: {
@@ -124,7 +126,19 @@ export async function GET(req: Request) {
       },
     });
 
-    return NextResponse.json(projects);
+    // Kullanıcının her projedeki rolü (üye listesi 5 kişiyle sınırlı olduğu için ayrıca çekilir).
+    const roles = await db.projectMember.findMany({
+      where: { userId, projectId: { in: projects.map((p) => p.id) } },
+      select: { projectId: true, role: true },
+    });
+    const roleByProject = new Map(roles.map((r) => [r.projectId, r.role]));
+
+    return NextResponse.json(
+      projects.map((p) => ({
+        ...p,
+        myRole: roleByProject.get(p.id) ?? (p.ownerId === userId ? "OWNER" : "MEMBER"),
+      })),
+    );
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : String(error || "Projeler getirilemedi.");
     console.error("Projeler getirilirken hata:", message);
@@ -153,12 +167,15 @@ export async function POST(request: Request) {
     if (!parsed.ok) {
       return NextResponse.json({ error: "Invalid request body", details: parsed.error }, { status: 400 });
     }
-    const { name, projectKey } = parsed.data;
+    const { name, projectKey, icon, color, image } = parsed.data;
 
     const newProject = await db.project.create({
       data: {
         projectName: name,
         projectKey: projectKey,
+        ...(icon && { icon }),
+        ...(color && { color }),
+        ...(image && { image }),
         ownerId: sessionUserId,
         members: {
           create: {

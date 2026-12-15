@@ -6,6 +6,7 @@ export const ROUTES = {
   PROJECTS: {
     LIST: "/main/projects",
     DETAILS: (projectId: string) => `/main/projects/${projectId}`,
+    SETTINGS: (projectId: string) => `/main/projects/${projectId}/settings`,
   },
   NEW_VERIFICATION: (email: string) =>
     `/new-verification?email=${encodeURIComponent(email)}`,
