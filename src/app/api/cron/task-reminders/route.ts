@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import { processDueTaskReminders } from "@/lib/notifications";
 
-export async function POST(request: Request) {
-  const authHeader = request.headers.get("authorization");
+// Vercel Cron istekleri GET ile ve "Authorization: Bearer <CRON_SECRET>" başlığıyla gelir.
+// Manuel tetikleme için POST da aynı anahtarı ister. Anahtarsız istek kabul edilmez.
+async function handle(request: Request) {
   const configuredSecret = process.env.CRON_SECRET;
 
   if (!configuredSecret) {
@@ -12,7 +13,7 @@ export async function POST(request: Request) {
     );
   }
 
-  if (authHeader !== `Bearer ${configuredSecret}`) {
+  if (request.headers.get("authorization") !== `Bearer ${configuredSecret}`) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -28,19 +29,5 @@ export async function POST(request: Request) {
   }
 }
 
-
-export async function GET() {
-  try {
-    const results = await processDueTaskReminders();
-    
-    // Tarayıcıya sonuçları yazdır
-    return NextResponse.json({
-      success: true,
-      message: "Bildirim taraması tamamlandı!",
-      data: results
-    });
-  } catch (error) {
-    console.error("Cron hatası:", error);
-    return NextResponse.json({ success: false, error: "Bir hata oluştu" }, { status: 500 });
-  }
-}
+export const GET = handle;
+export const POST = handle;

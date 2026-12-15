@@ -4,8 +4,10 @@ import { db } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth-options";
+import { nextSprintName } from "@/lib/sprint-name";
 
-async function canAccessProject(userId: string, projectId: string) {
+// Sprintleri ve sprint planlamasını yalnızca proje sahibi ve yöneticiler yönetir.
+async function canManageSprints(userId: string, projectId: string) {
   const project = await db.project.findUnique({
     where: { id: projectId },
     select: {
@@ -23,21 +25,22 @@ export async function createSprint(projectId: string) {
   const session = await getServerSession(authOptions);
   const userId = session?.user?.id;
   if (!userId) {
-    return { success: false, error: "Yetkisiz işlem." };
+    return { success: false, error: "Yetkisiz işlem.", code: "unauthorized" as const };
   }
 
   try {
-    if (!(await canAccessProject(userId, projectId))) {
-      return { success: false, error: "Bu proje için yetkiniz yok." };
+    if (!(await canManageSprints(userId, projectId))) {
+      return { success: false, error: "Bu proje için yetkiniz yok.", code: "forbidden" as const };
     }
 
-    const existingSprintsCount = await db.sprint.count({
+    const existing = await db.sprint.findMany({
       where: { projectId },
+      select: { name: true },
     });
 
     const newSprint = await db.sprint.create({
       data: {
-        name: `Sprint ${existingSprintsCount + 1}`,
+        name: nextSprintName(existing.map((s) => s.name)),
         projectId,
         status: "PENDING",
       },
@@ -59,7 +62,7 @@ export async function moveIssueToSprint(
   const session = await getServerSession(authOptions);
   const userId = session?.user?.id;
   if (!userId) {
-    return { success: false, error: "Yetkisiz işlem." };
+    return { success: false, error: "Yetkisiz işlem.", code: "unauthorized" as const };
   }
 
   try {
@@ -70,8 +73,8 @@ export async function moveIssueToSprint(
     if (!issue) {
       return { success: false, error: "Görev bulunamadı." };
     }
-    if (!(await canAccessProject(userId, issue.projectId))) {
-      return { success: false, error: "Bu proje için yetkiniz yok." };
+    if (!(await canManageSprints(userId, issue.projectId))) {
+      return { success: false, error: "Bu proje için yetkiniz yok.", code: "forbidden" as const };
     }
 
     if (targetSprintId) {
@@ -112,7 +115,7 @@ export async function startSprint(
   const session = await getServerSession(authOptions);
   const userId = session?.user?.id;
   if (!userId) {
-    return { success: false, error: "Yetkisiz işlem." };
+    return { success: false, error: "Yetkisiz işlem.", code: "unauthorized" as const };
   }
 
   try {
@@ -123,8 +126,8 @@ export async function startSprint(
     if (!sprint) {
       return { success: false, error: "Sprint bulunamadı." };
     }
-    if (!(await canAccessProject(userId, sprint.projectId))) {
-      return { success: false, error: "Bu proje için yetkiniz yok." };
+    if (!(await canManageSprints(userId, sprint.projectId))) {
+      return { success: false, error: "Bu proje için yetkiniz yok.", code: "forbidden" as const };
     }
 
     const start = new Date(sprintData.startDate);
@@ -170,7 +173,7 @@ export async function updateSprint(
   const session = await getServerSession(authOptions);
   const userId = session?.user?.id;
   if (!userId) {
-    return { success: false, error: "Yetkisiz işlem." };
+    return { success: false, error: "Yetkisiz işlem.", code: "unauthorized" as const };
   }
 
   try {
@@ -181,8 +184,8 @@ export async function updateSprint(
     if (!sprint) {
       return { success: false, error: "Sprint bulunamadı." };
     }
-    if (!(await canAccessProject(userId, sprint.projectId))) {
-      return { success: false, error: "Bu proje için yetkiniz yok." };
+    if (!(await canManageSprints(userId, sprint.projectId))) {
+      return { success: false, error: "Bu proje için yetkiniz yok.", code: "forbidden" as const };
     }
 
     const start = new Date(sprintData.startDate);
@@ -219,7 +222,7 @@ export async function completeSprint(sprintId: string) {
   const session = await getServerSession(authOptions);
   const userId = session?.user?.id;
   if (!userId) {
-    return { success: false, error: "Yetkisiz işlem." };
+    return { success: false, error: "Yetkisiz işlem.", code: "unauthorized" as const };
   }
 
   try {
@@ -230,8 +233,8 @@ export async function completeSprint(sprintId: string) {
     if (!sprint) {
       return { success: false, error: "Sprint bulunamadı." };
     }
-    if (!(await canAccessProject(userId, sprint.projectId))) {
-      return { success: false, error: "Bu proje için yetkiniz yok." };
+    if (!(await canManageSprints(userId, sprint.projectId))) {
+      return { success: false, error: "Bu proje için yetkiniz yok.", code: "forbidden" as const };
     }
 
     const updatedSprint = await db.sprint.update({
@@ -255,7 +258,7 @@ export async function deleteSprint(sprintId: string) {
   const session = await getServerSession(authOptions);
   const userId = session?.user?.id;
   if (!userId) {
-    return { success: false, error: "Yetkisiz işlem." };
+    return { success: false, error: "Yetkisiz işlem.", code: "unauthorized" as const };
   }
 
   try {
@@ -263,8 +266,8 @@ export async function deleteSprint(sprintId: string) {
     if (!sprint) {
       return { success: false, error: "Sprint bulunamadı." };
     }
-    if (!(await canAccessProject(userId, sprint.projectId))) {
-      return { success: false, error: "Bu proje için yetkiniz yok." };
+    if (!(await canManageSprints(userId, sprint.projectId))) {
+      return { success: false, error: "Bu proje için yetkiniz yok.", code: "forbidden" as const };
     }
 
     // Taşı: sprint'e bağlı görevleri backloga gönder

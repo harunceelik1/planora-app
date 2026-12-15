@@ -9,7 +9,6 @@ import {
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Draggable } from "@hello-pangea/dnd";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -28,6 +27,7 @@ import { cn } from "@/lib/utils";
 import { Issue, Project, Sprint, ProjectMember } from "@/types/project";
 import { IssueAssigneeSelector } from "./issue-assignee-selector";
 import { IssueLabelList } from "../issue/issue-labels";
+import { PriorityMark } from "./priority-mark";
 
 interface BacklogItemCardProps {
   issue: Issue;
@@ -40,13 +40,6 @@ interface BacklogItemCardProps {
   onToggleSelect?: (id: string) => void;
   currentUserRole?: "OWNER" | "ADMIN" | "MEMBER";
 }
-
-const priorityStyles: Record<string, string> = {
-  LOW: "border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-900/50 dark:bg-blue-950/40 dark:text-blue-300",
-  MEDIUM: "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-300",
-  HIGH: "border-orange-200 bg-orange-50 text-orange-700 dark:border-orange-900/50 dark:bg-orange-950/40 dark:text-orange-300",
-  HIGHEST: "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/40 dark:text-rose-300",
-};
 
 export default function BacklogItemCard({
   issue,
@@ -61,7 +54,6 @@ export default function BacklogItemCard({
 }: BacklogItemCardProps) {
   const t = useTranslations("ProjectDetails");
   const priority = issue.priority || "MEDIUM";
-  const badgeStyle = priorityStyles[priority] || priorityStyles.MEDIUM;
   const users = project.members?.map((member: ProjectMember) => member.user) || [];
 
   return (
@@ -71,17 +63,17 @@ export default function BacklogItemCard({
           ref={provided.innerRef}
           {...provided.draggableProps}
           className={cn(
-            "grid grid-cols-[26px_28px_minmax(220px,1fr)_120px_150px_44px] items-center gap-4 rounded-xl border border-border bg-card px-4 py-3 text-card-foreground",
-            "group transition-all duration-150 hover:border-border/80 hover:bg-muted/40",
-            selected && "border-indigo-500/30 bg-indigo-50/40 dark:border-indigo-500/40 dark:bg-indigo-950/20",
+            "group relative grid grid-cols-[20px_24px_minmax(0,1fr)_auto] md:grid-cols-[20px_28px_minmax(220px,1fr)_120px_150px_44px] items-center gap-3 md:gap-4 border-b border-border/50 px-2 py-3 text-foreground last:border-b-0",
+            "transition-colors duration-150 hover:bg-accent/50",
+            selected && "bg-primary/5 hover:bg-primary/10",
             snapshot.isDragging &&
-              "z-50 border-primary/30 bg-card shadow-2xl ring-2 ring-primary/15",
+              "z-50 rounded-lg border-transparent bg-card shadow-xl ring-1 ring-border",
           )}
         >
           {/* Drag Handle */}
           <div
             {...provided.dragHandleProps}
-            className="flex justify-center  text-muted-foreground/40 opacity-0 transition-opacity group-hover:opacity-100 cursor-grab active:cursor-grabbing"
+            className="flex justify-center  text-muted-foreground opacity-0 transition-opacity group-hover:opacity-70 cursor-grab active:cursor-grabbing"
           >
             <GripVertical size={16} />
           </div>
@@ -101,7 +93,7 @@ export default function BacklogItemCard({
             className="flex cursor-pointer flex-col items-start gap-1 overflow-hidden"
             onClick={onEdit}
           >
-            <span className="w-full truncate text-sm font-semibold leading-snug text-card-foreground">
+            <span className="w-full truncate text-sm font-medium leading-snug">
               {issue.title}
             </span>
             <div className="font-mono text-[11px] font-medium text-muted-foreground/80">
@@ -111,20 +103,12 @@ export default function BacklogItemCard({
           </div>
 
           {/* Priority Badge */}
-          <div className="flex items-center">
-            <Badge
-              variant="secondary"
-              className={cn(
-                "rounded-full border px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide shadow-none",
-                badgeStyle,
-              )}
-            >
-              {priority}
-            </Badge>
+          <div className="hidden items-center md:flex">
+            <PriorityMark priority={priority} />
           </div>
 
           {/* Assignee Selector */}
-          <div className="min-w-0">
+          <div className="hidden min-w-0 md:block">
             <IssueAssigneeSelector
               issue={issue}
               members={users}
@@ -160,8 +144,10 @@ export default function BacklogItemCard({
                   <Pen className="mr-2 h-3.5 w-3.5" />{" "}
                   {t("backlogView.table.edit_task")}
                 </DropdownMenuItem>
+                {/* Sprint planlaması yalnızca proje sahibi ve yöneticilere açık */}
+                {currentUserRole !== "MEMBER" && sprints?.length ? (
+                  <>
                 <DropdownMenuSeparator className="bg-border" />
-                {sprints?.length ? (
                   <DropdownMenuSub>
                     <DropdownMenuSubTrigger>
                       <ArrowRight className="mr-2 h-3.5 w-3.5" />{" "}
@@ -190,6 +176,7 @@ export default function BacklogItemCard({
                       </DropdownMenuSubContent>
                     </DropdownMenuPortal>
                   </DropdownMenuSub>
+                  </>
                 ) : null}
               </DropdownMenuContent>
             </DropdownMenu>

@@ -1,11 +1,10 @@
-﻿import { NotificationType, Prisma } from "@prisma/client";
+import { NotificationType, Prisma } from "@prisma/client";
 import { db } from "@/lib/prisma";
 import { sendTaskReminderEmail } from "@/lib/mail";
+import { getNotificationTranslator } from "@/lib/server-i18n";
 
-// Reminder thresholds (dakika cinsinden)
-const DUE_IN_3_DAYS_MINUTES = 3 * 24 * 60; // 4320 dakika
-const DUE_TOMORROW_MINUTES = 24 * 60; // 1440 dakika
-const DUE_TODAY_MINUTES = 0; // Bugün veya geçti
+// Hatırlatma eşikleri (dakika cinsinden)
+const DUE_IN_3_DAYS_MINUTES = 3 * 24 * 60;
 
 type IssueWithReminderContext = Prisma.IssueGetPayload<{
   include: {
@@ -14,18 +13,11 @@ type IssueWithReminderContext = Prisma.IssueGetPayload<{
   };
 }>;
 
-const STATUS_LABELS: Record<string, string> = {
-  TODO: "Yapılacak",
-  IN_PROGRESS: "Devam Ediyor",
-  DONE: "Tamamlandı",
-  CANCELLED: "İptal Edildi",
-};
-
 function getMinutesUntilDue(dueDate: Date) {
   return Math.ceil((dueDate.getTime() - Date.now()) / (60 * 1000));
 }
 
-function getReminderType(minutesUntilDue: number): NotificationType | null {
+export function getReminderType(minutesUntilDue: number): NotificationType | null {
   if (minutesUntilDue <= 0) return NotificationType.OVERDUE;
   if (minutesUntilDue <= 24 * 60) return NotificationType.DUE_TODAY;
   if (minutesUntilDue <= 2 * 24 * 60) return NotificationType.DUE_TOMORROW;
@@ -33,49 +25,26 @@ function getReminderType(minutesUntilDue: number): NotificationType | null {
   return null;
 }
 
-function getReminderContent(
+/** Bildirim ve e-posta metnini, görevin atandığı kişinin kayıtlı dilinde üretir. */
+export function getReminderContent(
   issue: IssueWithReminderContext,
-  minutesUntilDue: number,
+  type: NotificationType,
   projectUrl?: string,
 ) {
-  const issueCode = `${issue.project.projectKey}-${issue.number}`;
-  const dueDateLabel = new Intl.DateTimeFormat("tr-TR", {
+  const { t, locale } = getNotificationTranslator(issue.assignee?.locale);
+  const code = `${issue.project.projectKey}-${issue.number}`;
+  const dueDateLabel = new Intl.DateTimeFormat(locale, {
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
   }).format(issue.dueDate!);
 
-  if (minutesUntilDue <= 0) {
-    return {
-      title: "Görev gecikti",
-      message: `${issueCode} teslim tarihini geçti.`,
-      emailDueLabel: `${dueDateLabel} (gecikti)`,
-      projectUrl,
-    };
-  }
-  
-  if (minutesUntilDue <= 24 * 60) {
-    return {
-      title: "Teslim tarihi bugün",
-      message: `${issueCode} bugün teslim edilmesi gerekiyor.`,
-      emailDueLabel: `${dueDateLabel} (bugün)`,
-      projectUrl,
-    };
-  }
-  
-  if (minutesUntilDue <= 2 * 24 * 60) {
-    return {
-      title: "Teslim tarihi yarın",
-      message: `${issueCode} yarın teslim edilmesi gerekiyor.`,
-      emailDueLabel: `${dueDateLabel} (yarın)`,
-      projectUrl,
-    };
-  }
-
   return {
-    title: "Teslim tarihi yaklaşıyor",
-    message: `${issueCode} teslim tarihine 3 gün kaldı.`,
-    emailDueLabel: `${dueDateLabel} (3 gün kaldı)`,
+    locale,
+    title: t(`reminder.${type}.title`),
+    message: t(`reminder.${type}.message`, { code }),
+    emailDueLabel: `${dueDateLabel} (${t(`reminder.${type}.dueSuffix`)})`,
+    statusLabel: t(`status.${issue.status}`),
     projectUrl,
   };
 }
@@ -83,7 +52,9 @@ function getReminderContent(
 export async function processDueTaskReminders() {
   const issues = await db.issue.findMany({
     where: {
-      dueDate: { not: null },
+      // Sadece önümüzdeki 3 gün içinde biten veya gecikmiş görevler hatırlatma alır;
+      // daha ileri tarihli görevleri hiç çekmeye gerek yok.
+      dueDate: { not: null, lte: new Date(Date.now() + DUE_IN_3_DAYS_MINUTES * 60 * 1000) },
       status: { notIn: ["DONE", "CANCELLED"] },
       assigneeId: { not: null },
     },
@@ -116,11 +87,10 @@ export async function processDueTaskReminders() {
       continue;
     }
 
+    const content = getReminderContent(issue, type);
     const projectUrl = process.env.NEXT_PUBLIC_APP_URL
-      ? `${process.env.NEXT_PUBLIC_APP_URL}/main/projects/${issue.projectId}`
+      ? `${process.env.NEXT_PUBLIC_APP_URL}/${content.locale}/main/projects/${issue.projectId}`
       : undefined;
-
-    const content = getReminderContent(issue, minutesUntilDue, projectUrl);
 
     const notification = await db.notification.upsert({
       where: {
@@ -149,13 +119,19 @@ export async function processDueTaskReminders() {
       continue;
     }
 
+    // Kullanıcı e-posta hatırlatmalarını kapattıysa yalnızca uygulama içi bildirim kalır.
+    if (!issue.assignee.emailReminders) {
+      continue;
+    }
+
     const emailResult = await sendTaskReminderEmail(issue.assignee.email, {
+      locale: content.locale,
       recipientName: issue.assignee.name,
       issueTitle: issue.title,
       projectName: issue.project.projectName,
       dueLabel: content.emailDueLabel,
-      statusLabel: STATUS_LABELS[issue.status] || issue.status,
-      projectUrl: content.projectUrl,
+      statusLabel: content.statusLabel,
+      projectUrl,
     });
 
     if (emailResult.success) {

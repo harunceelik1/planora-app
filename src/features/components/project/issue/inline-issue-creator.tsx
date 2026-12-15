@@ -146,8 +146,8 @@ export function InlineIssueCreator({
           ref={formRef}
           action={onSubmit}
           className={cn(
-            "relative w-full rounded-xl px-3 py-2",
-            "bg-card border border-border shadow-sm focus-within:ring-1 focus-within:ring-ring focus-within:border-ring",
+            "relative w-full px-1 py-2",
+            "border-b border-transparent focus-within:border-primary",
             "transition-all duration-150",
             className,
           )}
@@ -250,9 +250,9 @@ export function InlineIssueCreator({
       <div
         onClick={enableEditing}
         className={cn(
-          "relative w-full flex items-center h-11 px-3 rounded-xl cursor-text group",
-          "border border-dashed border-border bg-muted/30",
-          "hover:border-primary/40 hover:bg-accent/40",
+          "relative w-full flex items-center h-11 px-1 rounded-md cursor-text group",
+          "text-muted-foreground",
+          "hover:bg-accent/40 hover:text-foreground",
           "transition-colors duration-150",
           className,
         )}

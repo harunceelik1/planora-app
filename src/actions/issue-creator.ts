@@ -1,9 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth-options";
 import { db } from "@/lib/prisma";
+import {
+  getProjectMembership,
+  getSessionUserId,
+  isSprintInProject,
+} from "@/lib/project-access";
 
 function normalizeLabels(rawValue: FormDataEntryValue | null) {
   if (typeof rawValue !== "string") return [];
@@ -23,8 +26,8 @@ function normalizeLabels(rawValue: FormDataEntryValue | null) {
 }
 
 export async function createIssue(formData: FormData) {
-  const session = await getServerSession(authOptions);
-  if (!session || !session.user?.email) {
+  const userId = await getSessionUserId();
+  if (!userId) {
     return { error: "Yetkisiz işlem" };
   }
 
@@ -38,6 +41,13 @@ export async function createIssue(formData: FormData) {
   }
 
   try {
+    if (!(await getProjectMembership(projectId, userId))) {
+      return { error: "Bu projeye erişim yok" };
+    }
+    if (!(await isSprintInProject(sprintId, projectId))) {
+      return { error: "Sprint bulunamadı veya bu projeye ait değil." };
+    }
+
     // 1. Bu projedeki son issue numarasını bul
     const lastIssue = await db.issue.findFirst({
       where: { projectId },
@@ -54,11 +64,6 @@ export async function createIssue(formData: FormData) {
 
     const newOrder = (lastOrderIssue?.order || 0) + 1;
 
-    // 3. Kullanıcıyı bul
-    const user = await db.user.findUnique({
-      where: { email: session.user.email },
-    });
-
     // 4. Görevi oluştur
     await db.issue.create({
       data: {
@@ -70,7 +75,7 @@ export async function createIssue(formData: FormData) {
         status: "TODO",
         priority: "MEDIUM",
         sprintId: sprintId || null,
-        reporterId: user!.id,
+        reporterId: userId,
       },
     });
 

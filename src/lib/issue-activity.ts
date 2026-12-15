@@ -1,6 +1,9 @@
-"use server";
+// Sunucu tarafı yardımcıları. Bilerek "use server" DEĞİL: bu fonksiyonlar
+// istemciden doğrudan çağrılabilen server action olarak açılmamalı.
+// Çağıran taraf yetki kontrolünü kendisi yapmalıdır.
 
 import { db } from "@/lib/prisma";
+import { publicUserSelect } from "@/lib/project-access";
 
 export async function createIssueActivity(params: {
   issueId: string;
@@ -25,7 +28,7 @@ export async function createIssueActivity(params: {
 export async function listIssueActivities(issueId: string, limit = 100) {
   const activities = await db.issueActivity.findMany({
     where: { issueId },
-    include: { user: true },
+    include: { user: { select: publicUserSelect } },
     orderBy: { createdAt: "desc" },
     take: limit,
   });

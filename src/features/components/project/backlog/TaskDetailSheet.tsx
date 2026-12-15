@@ -60,6 +60,7 @@ export function TaskDetailSheet({
   const currentProjectId = params?.projectId;
 
   const [status, setStatus] = useState("TODO");
+  const [startDate, setStartDate] = useState<Date | undefined>(undefined);
   const [dueDate, setDueDate] = useState<Date | undefined>(undefined);
   const [description, setDescription] = useState("");
   const [isEditingDesc, setIsEditingDesc] = useState(false);
@@ -78,6 +79,7 @@ export function TaskDetailSheet({
     if (task) {
       setDescription(task.description || "");
       setStatus(task.status || "TODO");
+      setStartDate(task.startDate ? new Date(task.startDate) : undefined);
       setDueDate(task.dueDate ? new Date(task.dueDate) : undefined);
       setLocalComments(
         (task.comments || []).map((comment) => {
@@ -133,11 +135,24 @@ export function TaskDetailSheet({
     }
   };
 
-  const handleUpdateDueDate = async (date: Date | undefined) => {
-    setDueDate(date);
-    const dateString = date ? date.toISOString() : null;
-    const result = await updateIssueData(task.id, { dueDate: dateString });
-    if (result.success) refreshData();
+  const handleUpdateDate = async (
+    field: "startDate" | "dueDate",
+    date: Date | undefined,
+  ) => {
+    const setter = field === "startDate" ? setStartDate : setDueDate;
+    const previous = field === "startDate" ? startDate : dueDate;
+    setter(date);
+    const result = await updateIssueData(task.id, {
+      [field]: date ? date.toISOString() : null,
+    });
+    if (result.success) {
+      refreshData();
+      return;
+    }
+    setter(previous);
+    toast.error(
+      result.code === "startAfterDue" ? t("errors.startAfterDue") : t("errors.updateFailed"),
+    );
   };
 
   const handleSaveDescription = async () => {
@@ -183,7 +198,7 @@ export function TaskDetailSheet({
     const textToSend = commentText;
     setCommentText("");
 
-    const result = await createComment(task.id, textToSend, currentUser.id);
+    const result = await createComment(task.id, textToSend);
     if (result.success && result.data) {
       setLocalComments((prev) => [...prev, result.data as unknown as Comment]);
       refreshData();
@@ -238,6 +253,7 @@ export function TaskDetailSheet({
                 task={task}
                 status={status}
                 priority={priority}
+                startDate={startDate}
                 dueDate={dueDate}
                 storyPoints={storyPoints}
                 onStatusChange={async (val) => {
@@ -250,7 +266,8 @@ export function TaskDetailSheet({
                   const res = await updateIssueData(task.id, { priority: val });
                   if (res.success) refreshData();
                 }}
-                onDueDateChange={handleUpdateDueDate}
+                onStartDateChange={(date) => handleUpdateDate("startDate", date)}
+                onDueDateChange={(date) => handleUpdateDate("dueDate", date)}
                 onStoryPointsChange={async (val) => {
                   setStoryPoints(val);
                   const res = await updateIssueData(task.id, {

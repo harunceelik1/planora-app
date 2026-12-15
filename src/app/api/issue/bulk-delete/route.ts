@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth-options";
 import { db } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
+import { getProjectMembership } from "@/lib/project-access";
 
 export async function POST(req: Request) {
   const session = await getServerSession(authOptions);
@@ -16,14 +17,30 @@ export async function POST(req: Request) {
   const ids: string[] = parsed.data.ids;
 
   try {
-    // Load projectId from first id to revalidate later
-    const first = await db.issue.findUnique({ where: { id: ids[0] }, select: { projectId: true } });
-    if (!first) return NextResponse.json({ error: "Issue not found" }, { status: 404 });
+    const userId = session.user.id;
+    if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-    // Delete issues in a transaction
-    await db.$transaction(
-      ids.map((id) => db.issue.delete({ where: { id } })),
-    );
+    // Tüm görevler var olmalı, aynı projeye ait olmalı ve kullanıcı o projenin üyesi olmalı.
+    const issues = await db.issue.findMany({ where: { id: { in: ids } }, select: { projectId: true, reporterId: true } });
+    const projectIds = new Set(issues.map((i) => i.projectId));
+    if (issues.length !== new Set(ids).size || projectIds.size !== 1) {
+      return NextResponse.json({ error: "Issue not found" }, { status: 404 });
+    }
+    const first = issues[0];
+    const membership = await getProjectMembership(first.projectId, userId);
+    if (!membership) {
+      return NextResponse.json({ error: "Issue not found" }, { status: 404 });
+    }
+    // Üye yalnızca kendi oluşturduğu görevleri silebilir; yönetici/sahip hepsini.
+    if (membership.role === "MEMBER" && issues.some((i) => i.reporterId !== userId)) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+
+    // Delete related activities and issues in a transaction
+    await db.$transaction([
+      db.issueActivity.deleteMany({ where: { issueId: { in: ids } } }),
+      db.issue.deleteMany({ where: { id: { in: ids } } }),
+    ]);
 
     await db.project.update({ where: { id: first.projectId }, data: { updatedAt: new Date() } });
     revalidatePath(`/main/projects/${first.projectId}`);

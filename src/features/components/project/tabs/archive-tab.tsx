@@ -1,274 +1,219 @@
 "use client";
 
-import { useMemo } from "react";
-import { useTranslations } from "next-intl";
-import { Archive, CheckCircle2, ListTodo, CalendarDays, TrendingUp } from "lucide-react";
-import { Project, Sprint, Issue } from "@/types/project";
-import { cn } from "@/lib/utils";
+import { useMemo, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { Archive, ChevronDown, Search } from "lucide-react";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Input } from "@/components/ui/input";
+import Collapse from "@/components/Collapse";
+import CountUp from "@/components/CountUp";
+import { cn, getInitials } from "@/lib/utils";
+import { STATUS_DOT } from "@/features/components/project/timeline/timeline-styles";
+import { Issue, Project, Sprint } from "@/types/project";
 
-const formatSprintDateRange = (sprint: Sprint) => {
-  const start = sprint.startDate ? new Date(sprint.startDate) : null;
-  const end   = sprint.endDate   ? new Date(sprint.endDate)   : null;
-
-  const fmt = new Intl.DateTimeFormat("tr-TR", {
-    day: "2-digit", month: "short", year: "numeric",
-  });
-
-  if (start && end) return `${fmt.format(start)} – ${fmt.format(end)}`;
-  if (start)         return fmt.format(start);
-  if (end)           return fmt.format(end);
-  return "Tarih bilgisi ayarlanmadı.";
-};
+type SprintRow = { sprint: Sprint; issues: Issue[]; done: number; pct: number };
 
 export default function ArchiveTab({ project }: { project: Project }) {
   const t = useTranslations("ProjectDetails");
-  const allIssues = project.issues || [];
-  const completedSprints = (project.sprints || []).filter(
-    (s: Sprint) => s.status === "COMPLETED",
+  const locale = useLocale();
+  const [query, setQuery] = useState("");
+  const [openId, setOpenId] = useState<string | null>(null);
+
+  const rows = useMemo<SprintRow[]>(() => {
+    const all = project.issues || [];
+    return (project.sprints || [])
+      .filter((s: Sprint) => s.status === "COMPLETED")
+      .map((sprint) => {
+        const issues = sprint.issues?.length
+          ? sprint.issues
+          : all.filter((i) => i.sprintId === sprint.id);
+        const done = issues.filter((i) => i.status === "DONE").length;
+        return { sprint, issues, done, pct: issues.length ? Math.round((done / issues.length) * 100) : 0 };
+      });
+  }, [project.sprints, project.issues]);
+
+  const totals = useMemo(() => {
+    const tasks = rows.reduce((n, r) => n + r.issues.length, 0);
+    const done = rows.reduce((n, r) => n + r.done, 0);
+    return { tasks, done, pct: tasks ? Math.round((done / tasks) * 100) : 0 };
+  }, [rows]);
+
+  const groups = useMemo(() => {
+    const monthFmt = new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" });
+    const q = query.trim().toLocaleLowerCase();
+    const map = new Map<string, { label: string; time: number; rows: SprintRow[] }>();
+    rows
+      .filter((r) => !q || r.sprint.name.toLocaleLowerCase().includes(q))
+      .forEach((r) => {
+        const date = r.sprint.endDate ?? r.sprint.startDate;
+        const d = date ? new Date(date) : null;
+        const key = d ? `${d.getFullYear()}-${d.getMonth()}` : "none";
+        const g = map.get(key) ?? {
+          label: d ? monthFmt.format(d) : t("views.archive.unknownMonth"),
+          time: d ? d.getTime() : 0,
+          rows: [],
+        };
+        g.rows.push(r);
+        map.set(key, g);
+      });
+    return [...map.values()].sort((a, b) => b.time - a.time);
+  }, [rows, query, locale, t]);
+
+  const dateFmt = useMemo(
+    () => new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric" }),
+    [locale],
   );
+  const range = (s: Sprint) => {
+    const a = s.startDate ? dateFmt.format(new Date(s.startDate)) : null;
+    const b = s.endDate ? dateFmt.format(new Date(s.endDate)) : null;
+    return a && b ? `${a} – ${b}` : (a ?? b ?? t("views.archive.noDates"));
+  };
 
-  const archivedMonthGroups = useMemo(() => {
-    const groups: Record<string, { label: string; sprints: Sprint[] }> = {};
-    const fmt = new Intl.DateTimeFormat("tr-TR", { month: "long", year: "numeric" });
-
-    completedSprints.forEach((sprint: Sprint) => {
-      const date = sprint.endDate ?? sprint.startDate;
-      const key  = date ? fmt.format(new Date(date)) : "Bilinmeyen tarih";
-      if (!groups[key]) groups[key] = { label: key, sprints: [] };
-      groups[key].sprints.push(sprint);
-    });
-
-    return Object.values(groups).sort((a, b) => {
-      const aDate = new Date(a.sprints[0].endDate ?? a.sprints[0].startDate ?? "").getTime();
-      const bDate = new Date(b.sprints[0].endDate ?? b.sprints[0].startDate ?? "").getTime();
-      return bDate - aDate;
-    });
-  }, [completedSprints]);
-
-  // Overall stats
-  const totalTasks = completedSprints.reduce((sum, s) => {
-    return sum + (s.issues?.length ?? allIssues.filter((i) => i.sprintId === s.id).length);
-  }, 0);
-  const totalDone = completedSprints.reduce((sum, s) => {
-    return sum + (
-      s.issues?.filter((i: Issue) => i.status === "DONE").length ??
-      allIssues.filter((i) => i.sprintId === s.id && i.status === "DONE").length
+  if (rows.length === 0) {
+    return (
+      <div className="flex flex-col items-center justify-center px-6 py-24 text-center">
+        <Archive className="mb-3 h-5 w-5 text-muted-foreground" />
+        <p className="text-sm font-medium text-foreground">{t("views.archive.emptyTitle")}</p>
+        <p className="mt-1 text-sm text-muted-foreground">{t("views.archive.emptyDescription")}</p>
+      </div>
     );
-  }, 0);
-  const overallPct = totalTasks > 0 ? Math.round((totalDone / totalTasks) * 100) : 0;
+  }
 
   return (
-    <div className="flex flex-col gap-6 h-full overflow-y-auto p-6">
+    <div className="mx-auto w-full max-w-5xl">
+      {/* Özet: backlog sayfasındaki sayı şeridiyle aynı dil */}
+      <dl className="flex flex-wrap gap-x-12 gap-y-4 border-b border-border pb-6">
+        <Stat label={t("views.archive.statSprints")}>
+          <CountUp to={rows.length} duration={0.8} trigger="load" />
+        </Stat>
+        <Stat label={t("views.archive.statDone")}>
+          <CountUp to={totals.done} duration={0.8} trigger="load" />
+          <span className="text-lg font-normal text-muted-foreground"> / {totals.tasks}</span>
+        </Stat>
+        <Stat label={t("views.archive.statCompletion")}>
+          <CountUp to={totals.pct} duration={0.8} trigger="load" />
+          <span className="text-lg font-normal text-muted-foreground">%</span>
+        </Stat>
+      </dl>
 
-      {/* ── Page header ── */}
-      <div className="rounded-2xl border border-border overflow-hidden bg-card text-card-foreground shadow-sm">
-        {/* gradient top accent */}
-        <div className="h-1 bg-gradient-to-r from-primary/80 to-primary" />
-
-        <div className="flex flex-col gap-6 p-5 sm:flex-row sm:items-center sm:justify-between">
-          {/* Left — title + description */}
-          <div className="flex items-start gap-4">
-            <div className="flex-shrink-0 flex items-center justify-center w-11 h-11 rounded-xl bg-primary/10 border border-primary/20">
-              <Archive className="h-5 w-5 text-primary" />
-            </div>
-            <div>
-              <h2 className="text-xl font-bold tracking-tight text-foreground">
-                {t("views.archive.title")}
-              </h2>
-              <p className="mt-1 text-sm text-muted-foreground max-w-xl leading-relaxed">
-                {t("views.archive.description")}
-              </p>
-            </div>
-          </div>
-
-          {/* Right — summary stats */}
-          <div className="flex flex-wrap gap-3 sm:flex-nowrap sm:flex-col sm:items-end">
-            <div className="flex items-center gap-4">
-              <div className="text-right">
-                <p className="text-[11px] text-muted-foreground uppercase tracking-wider">Sprints</p>
-                <p className="text-2xl font-bold tabular-nums text-foreground">
-                  {completedSprints.length}
-                </p>
-              </div>
-              <div className="h-10 w-px bg-border" />
-              <div className="text-right">
-                <p className="text-[11px] text-muted-foreground uppercase tracking-wider">Tasks done</p>
-                <p className="text-2xl font-bold tabular-nums text-foreground">
-                  {totalDone}
-                  <span className="text-sm font-normal text-muted-foreground ml-1">
-                    / {totalTasks}
-                  </span>
-                </p>
-              </div>
-            </div>
-            {/* Overall progress */}
-            <div className="w-full sm:w-44 space-y-1">
-              <div className="flex justify-between text-[11px] text-muted-foreground">
-                <span>Overall completion</span>
-                <span className="font-semibold text-foreground">{overallPct}%</span>
-              </div>
-              <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">
-                <div
-                  className="h-full rounded-full bg-gradient-to-r from-primary to-emerald-500 transition-all duration-700"
-                  style={{ width: `${overallPct}%` }}
-                />
-              </div>
-            </div>
-          </div>
-        </div>
+      <div className="relative my-5 w-full sm:max-w-xs">
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <Input
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder={t("views.archive.searchPlaceholder")}
+          className="h-9 pl-9"
+        />
       </div>
 
-      {/* ── Empty state ── */}
-      {completedSprints.length === 0 ? (
-        <div className="flex flex-col items-center justify-center flex-1 py-20 text-center rounded-2xl border border-dashed border-border bg-muted/20">
-          <div className="w-14 h-14 rounded-2xl bg-muted border border-border flex items-center justify-center mb-4">
-            <Archive className="h-6 w-6 text-muted-foreground" />
-          </div>
-          <p className="text-sm font-semibold text-muted-foreground">
-            Tamamlanmış sprint bulunmuyor.
-          </p>
-          <p className="text-xs text-muted-foreground/80 mt-1">
-            Sprint tamamlandığında burada görünecek.
-          </p>
-        </div>
+      {groups.length === 0 ? (
+        <p className="border-t border-border py-12 text-center text-sm text-muted-foreground">
+          {t("views.archive.noResults")}
+        </p>
       ) : (
         <div className="flex flex-col gap-8">
-          {archivedMonthGroups.map((group) => (
+          {groups.map((group) => (
             <section key={group.label}>
-              {/* Month group header */}
-              <div className="flex items-center justify-between mb-4">
-                <div className="flex items-center gap-3 flex-1 mr-4">
-                  <div className="flex items-center gap-2 shrink-0">
-                    <CalendarDays className="h-3.5 w-3.5 text-muted-foreground" />
-                    <h4 className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
-                      {group.label}
-                    </h4>
-                  </div>
-                  {/* thin divider line */}
-                  <div className="h-px flex-1 min-w-[40px] bg-border" />
-                </div>
-                <span className="text-[11px] text-muted-foreground flex-shrink-0">
-                  {group.sprints.length} {t("views.archive.sprintsInMonth")}
-                </span>
-              </div>
-
-              {/* Sprint cards grid */}
-              <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-                {group.sprints.map((sprint) => {
-                  const taskCount = sprint.issues?.length
-                    ?? allIssues.filter((i) => i.sprintId === sprint.id).length;
-                  const doneCount = sprint.issues?.filter((i: Issue) => i.status === "DONE").length
-                    ?? allIssues.filter((i) => i.sprintId === sprint.id && i.status === "DONE").length;
-                  const pct = taskCount > 0 ? Math.round((doneCount / taskCount) * 100) : 0;
-
+              <h3 className="pb-2 text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">
+                {group.label}
+              </h3>
+              <ul className="border-t border-border">
+                {group.rows.map(({ sprint, issues, done, pct }) => {
+                  const expanded = openId === sprint.id;
                   return (
-                    <div
-                      key={sprint.id}
-                      className={cn(
-                        "group flex flex-col rounded-2xl overflow-hidden",
-                        "border border-border bg-card text-card-foreground",
-                        "shadow-sm hover:shadow-md hover:-translate-y-0.5",
-                        "transition-all duration-150",
-                      )}
-                    >
-                      {/* Card top accent — completion-aware color */}
-                      <div className={cn(
-                        "h-0.5",
-                        pct === 100
-                          ? "bg-gradient-to-r from-emerald-500 to-teal-500"
-                          : pct >= 50
-                          ? "bg-gradient-to-r from-primary/70 to-primary"
-                          : "bg-border",
-                      )} />
-
-                      <div className="flex flex-col gap-4 p-4 flex-1">
-                        {/* Header row */}
-                        <div className="flex items-start justify-between gap-3">
-                          {/* Archive icon */}
-                          <div className="flex items-center justify-center w-9 h-9 rounded-xl flex-shrink-0 bg-primary/10 border border-primary/20">
-                            <Archive className="h-4 w-4 text-primary" />
-                          </div>
-
-                          {/* Completed badge */}
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                            <CheckCircle2 className="h-2.5 w-2.5" />
-                            {t("views.archive.completedTag")}
-                          </span>
-                        </div>
-
-                        {/* Sprint name + date */}
-                        <div>
-                          <h5 className="text-sm font-bold text-foreground leading-snug">
+                    <li key={sprint.id} className="border-b border-border">
+                      <button
+                        type="button"
+                        aria-expanded={expanded}
+                        onClick={() => setOpenId(expanded ? null : sprint.id)}
+                        className="group flex w-full cursor-pointer items-center gap-4 py-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+                      >
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-sm font-semibold text-foreground transition-transform duration-200 group-hover:translate-x-0.5">
                             {sprint.name}
-                          </h5>
-                          <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
-                            <CalendarDays className="h-3 w-3 flex-shrink-0" />
-                            {formatSprintDateRange(sprint)}
-                          </p>
-                        </div>
-
-                        {/* Stats */}
-                        <div className="flex items-center justify-between gap-2 pt-3 border-t border-border">
-                          <div className="flex items-center gap-1.5">
-                            <ListTodo className="h-3.5 w-3.5 text-muted-foreground" />
-                            <span className="text-xs text-muted-foreground">
-                              {t("views.archive.tasksArchived")}
-                            </span>
-                          </div>
-                          <span className="text-xs font-bold tabular-nums text-foreground">
-                            {taskCount}
                           </span>
-                        </div>
+                          <span className="block text-xs text-muted-foreground">{range(sprint)}</span>
+                        </span>
 
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-1.5">
-                            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
-                            <span className="text-xs text-muted-foreground">
-                              {t("views.archive.doneTasks")}
-                            </span>
-                          </div>
-                          <span className="text-xs font-bold tabular-nums text-emerald-500">
-                            {doneCount}
-                          </span>
-                        </div>
-
-                        {/* Completion progress */}
-                        <div className="space-y-1.5">
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-1.5">
-                              <TrendingUp className="h-3.5 w-3.5 text-muted-foreground" />
-                              <span className="text-xs text-muted-foreground">
-                                Completion
-                              </span>
-                            </div>
-                            <span className={cn(
-                              "text-xs font-bold tabular-nums",
-                              pct === 100 ? "text-emerald-500" : "text-foreground",
-                            )}>
-                              {pct}%
-                            </span>
-                          </div>
-                          <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">
-                            <div
-                              className={cn(
-                                "h-full rounded-full transition-all duration-500",
-                                pct === 100
-                                  ? "bg-gradient-to-r from-emerald-500 to-teal-500"
-                                  : "bg-gradient-to-r from-primary/80 to-primary",
-                              )}
+                        <span className="hidden w-40 shrink-0 sm:block" aria-hidden>
+                          <span className="block h-1 w-full overflow-hidden rounded-full bg-muted">
+                            <span
+                              className="block h-full rounded-full bg-foreground/70 transition-[width] duration-700"
                               style={{ width: `${pct}%` }}
                             />
-                          </div>
+                          </span>
+                        </span>
+                        <span className="w-16 shrink-0 text-right text-sm tabular-nums text-muted-foreground">
+                          <span className="text-foreground">{done}</span>/{issues.length}
+                        </span>
+                        <ChevronDown
+                          className={cn(
+                            "h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-300",
+                            expanded && "rotate-180",
+                          )}
+                        />
+                      </button>
+
+                      <Collapse open={expanded}>
+                        <div className="pb-4">
+                          {sprint.goal && (
+                            <p className="pb-3 text-sm text-muted-foreground">
+                              <span className="text-foreground">{t("views.archive.goalLabel")}:</span> {sprint.goal}
+                            </p>
+                          )}
+                          {issues.length === 0 ? (
+                            <p className="text-sm text-muted-foreground">{t("views.archive.noTasks")}</p>
+                          ) : (
+                            <ul className="divide-y divide-border/60">
+                              {issues.map((issue) => (
+                                <li key={issue.id} className="flex items-center gap-3 py-2 text-sm">
+                                  <span className={cn("h-2 w-2 shrink-0 rounded-full", STATUS_DOT[issue.status])} />
+                                  <span
+                                    className={cn(
+                                      "min-w-0 flex-1 truncate",
+                                      issue.status === "CANCELLED"
+                                        ? "text-muted-foreground line-through"
+                                        : "text-foreground",
+                                    )}
+                                  >
+                                    {issue.title}
+                                  </span>
+                                  <span className="hidden shrink-0 text-xs text-muted-foreground sm:block">
+                                    {t(`views.taskStatus.${issue.status}`)}
+                                  </span>
+                                  {issue.assignee ? (
+                                    <Avatar className="h-5 w-5 shrink-0">
+                                      <AvatarImage src={issue.assignee.image || ""} referrerPolicy="no-referrer" alt="" />
+                                      <AvatarFallback className="bg-muted text-[9px] text-muted-foreground">
+                                        {getInitials(issue.assignee.name || "")}
+                                      </AvatarFallback>
+                                    </Avatar>
+                                  ) : (
+                                    <span className="h-5 w-5 shrink-0" />
+                                  )}
+                                </li>
+                              ))}
+                            </ul>
+                          )}
                         </div>
-                      </div>
-                    </div>
+                      </Collapse>
+                    </li>
                   );
                 })}
-              </div>
+              </ul>
             </section>
           ))}
         </div>
       )}
+    </div>
+  );
+}
+
+function Stat({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <dd className="order-first text-3xl font-semibold tabular-nums tracking-tight text-foreground">{children}</dd>
+      <dt className="mt-1 text-sm text-muted-foreground">{label}</dt>
     </div>
   );
 }

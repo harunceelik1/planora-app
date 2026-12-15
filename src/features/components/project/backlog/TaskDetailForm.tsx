@@ -29,10 +29,12 @@ interface TaskDetailFormProps {
   task: Issue;
   status: string;
   priority: string;
+  startDate: Date | undefined;
   dueDate: Date | undefined;
   storyPoints: string;
   onStatusChange: (value: string) => void;
   onPriorityChange: (value: string) => void;
+  onStartDateChange: (date: Date | undefined) => void;
   onDueDateChange: (date: Date | undefined) => void;
   onStoryPointsChange: (value: string) => void;
 }
@@ -41,20 +43,22 @@ export function TaskDetailForm({
   task,
   status,
   priority,
+  startDate,
   dueDate,
   storyPoints,
   onStatusChange,
   onPriorityChange,
+  onStartDateChange,
   onDueDateChange,
   onStoryPointsChange,
 }: TaskDetailFormProps) {
   const t = useTranslations("TaskDetail");
-  const formatI18n = useFormatter();
 
   return (
     // Tüm alanları 2 sütunlu, dengeli bir grid yapısına toplayarak görsel bütünlük sağladık
     <div className="grid grid-cols-2 gap-x-6 gap-y-5">
       
+      {/* STATUS (DURUM) - En üste tek başına yayılmak yerine artık grid'in şık bir parçası */}
       <div className="space-y-1.5">
         <label className="text-[11px] font-bold text-muted-foreground/80 uppercase tracking-wider block">
           {t("labels.status")}
@@ -123,44 +127,6 @@ export function TaskDetailForm({
         </Select>
       </div>
 
-      {/* DUE DATE (TESLİM TARİHİ) */}
-      <div className="space-y-1.5">
-        <label className="text-[11px] font-bold text-muted-foreground/80 uppercase tracking-wider block">
-          {t("labels.dueDate")}
-        </label>
-        <Popover>
-          <PopoverTrigger asChild>
-            <Button
-              variant="outline"
-              className={cn(
-                "w-full h-8 text-xs font-medium bg-muted/40 hover:bg-muted/70 border-input text-foreground transition-colors justify-start gap-2 shadow-xs",
-                !dueDate && "text-muted-foreground/60",
-              )}
-            >
-              <CalendarIcon className="h-3.5 w-3.5 text-muted-foreground/70 shrink-0" />
-              <span className="truncate">
-                {dueDate ? (
-                  formatI18n.dateTime(dueDate, { dateStyle: "medium" })
-                ) : (
-                  t("placeholders.pickDate")
-                )}
-              </span>
-            </Button>
-          </PopoverTrigger>
-          <PopoverContent className="w-auto p-0" align="start">
-            <Calendar
-              mode="single"
-              selected={dueDate}
-              onSelect={onDueDateChange}
-              disabled={(date) =>
-                date < new Date(new Date().setHours(0, 0, 0, 0))
-              }
-              initialFocus
-            />
-          </PopoverContent>
-        </Popover>
-      </div>
-
       {/* STORY POINTS */}
       <div className="space-y-1.5">
         <label className="text-[11px] font-bold text-muted-foreground/80 uppercase tracking-wider block">
@@ -181,6 +147,73 @@ export function TaskDetailForm({
         </Select>
       </div>
 
+      <DateField
+        label={t("labels.startDate")}
+        value={startDate}
+        placeholder={t("placeholders.pickDate")}
+        onChange={onStartDateChange}
+        disabled={(date) => !!dueDate && date > dueDate}
+      />
+
+      <DateField
+        label={t("labels.dueDate")}
+        value={dueDate}
+        placeholder={t("placeholders.pickDate")}
+        onChange={onDueDateChange}
+        disabled={(date) =>
+          date < (startDate ?? new Date(new Date().setHours(0, 0, 0, 0)))
+        }
+      />
+
+    </div>
+  );
+}
+
+function DateField({
+  label,
+  value,
+  placeholder,
+  onChange,
+  disabled,
+}: {
+  label: string;
+  value: Date | undefined;
+  placeholder: string;
+  onChange: (date: Date | undefined) => void;
+  disabled: (date: Date) => boolean;
+}) {
+  const formatI18n = useFormatter();
+  return (
+    <div className="space-y-1.5">
+      <label className="text-[11px] font-bold text-muted-foreground/80 uppercase tracking-wider block">
+        {label}
+      </label>
+      <Popover>
+        <PopoverTrigger asChild>
+          <Button
+            variant="outline"
+            className={cn(
+              "w-full h-8 text-xs font-medium bg-muted/40 hover:bg-muted/70 border-input text-foreground transition-colors justify-start gap-2 shadow-xs",
+              !value && "text-muted-foreground/60",
+            )}
+          >
+            <CalendarIcon className="h-3.5 w-3.5 text-muted-foreground/70 shrink-0" />
+            <span className="truncate">
+              {value ? formatI18n.dateTime(value, { dateStyle: "medium" }) : placeholder}
+            </span>
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent className="w-auto p-0" align="start">
+          <Calendar
+            mode="single"
+            selected={value}
+            defaultMonth={value}
+            onSelect={onChange}
+            disabled={disabled}
+            initialFocus
+          />
+        </PopoverContent>
+      </Popover>
     </div>
   );
 }

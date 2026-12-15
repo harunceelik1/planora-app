@@ -1,12 +1,14 @@
 "use client";
 
-import { use, useEffect } from "react";
+import { use, useEffect, useRef, useState } from "react";
+import { motion } from "motion/react";
 import Image from "next/image";
 import { Link, useRouter } from "@/i18n/routing";
 import useSWR from "swr";
-import { useTranslations } from "next-intl";
-import * as Icons from "lucide-react";
-import ArchiveTab from "@/features/components/project/tabs/archive-tab";
+import { useLocale, useTranslations } from "next-intl";
+import { useSearchParams } from "next/navigation";
+import { useSession } from "next-auth/react";
+import { ProjectAvatar } from "@/components/project-icon";
 import {
   ListTodo,
   KanbanSquare,
@@ -15,19 +17,32 @@ import {
   Archive,
   Users,
 } from "lucide-react";
+import dynamic from "next/dynamic";
 import { cn } from "@/lib/utils";
+
+// Varsayılan sekme backlog'dur; diğer sekmelerin kodu (sürükle-bırak, zaman çizelgesi vb.)
+// sadece o sekme açıldığında indirilir. Böylece proje sayfası ilk açılışta daha hızlı yüklenir.
+const tabLoading = () => (
+  <div className="flex justify-center py-12">
+    <Spinner className="size-6 text-muted-foreground" />
+  </div>
+);
+const BoardView = dynamic(() => import("@/features/components/project/tabs/board-view"), { loading: tabLoading });
+const ProjectSummary = dynamic(() => import("@/features/components/project/tabs/project-summary"), { loading: tabLoading });
+const TimelineView = dynamic(() => import("@/features/components/project/tabs/timeline-view"), { loading: tabLoading });
+const TeamMembers = dynamic(() => import("@/features/components/project/tabs/team-members"), { loading: tabLoading });
+const ArchiveTab = dynamic(() => import("@/features/components/project/tabs/archive-tab"), { loading: tabLoading });
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Spinner } from "@/components/ui/spinner";
 import BacklogView from "@/features/components/project/backlog/backlog-view";
-import TimelineView from "@/features/components/project/tabs/timeline-view";
-import TeamMembers from "@/features/components/project/tabs/team-members";
 import { FavoriteButton } from "@/features/components/project/favorite-button";
 import { AddMemberDialog } from "@/features/components/project/project-data/add-member-dialog";
 import { ProjectActions } from "@/features/components/project/proejct-actions/actions";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Issue, Project } from "@/types/project";
-import BoardView from "@/features/components/project/tabs/board-view";
-import ProjectSummary from "@/features/components/project/tabs/project-summary";
+import { ROUTES } from "@/constants/routest";
+
+const PROJECT_TABS = ["overview", "timeline", "backlog", "board", "team", "archive"];
 
 // --- 1. Helper Bileşen: Circular Progress ---
 const CircularProgress = ({
@@ -95,8 +110,25 @@ export default function ProjectDetailsPage({
   params,
 }: ProjectDetailsPageProps) {
   const router = useRouter();
+  const locale = useLocale();
   const { projectId } = use(params);
   const t = useTranslations("ProjectDetails");
+  const { status } = useSession();
+  const authRedirectAttemptedRef = useRef(false);
+  const [joinSuccess, setJoinSuccess] = useState(false);
+  // Aktif sekme adreste (?tab=team) tutulur: yenileyince ve link paylaşınca aynı sekme açılır.
+  const searchParams = useSearchParams();
+  const [activeTab, setActiveTab] = useState(() => {
+    const q = searchParams.get("tab");
+    return q && PROJECT_TABS.includes(q) ? q : "backlog";
+  });
+  const changeTab = (value: string) => {
+    setActiveTab(value);
+    const url = new URL(window.location.href);
+    if (value === "backlog") url.searchParams.delete("tab");
+    else url.searchParams.set("tab", value);
+    window.history.replaceState(null, "", url);
+  };
 
   const {
     data: project,
@@ -107,23 +139,49 @@ export default function ProjectDetailsPage({
     revalidateOnFocus: true,
   });
 
-  const RenderIcon = ({
-    iconName,
-    className,
-  }: {
-    iconName: string;
-    className?: string;
-  }) => {
-    // @ts-expect-error lucide-react exports icons on a string-keyed object
-    const IconComponent = Icons[iconName] || Icons.Layout;
-    return <IconComponent className={className} />;
-  };
-
   useEffect(() => {
     if (!isLoading && (error || !project)) {
-      router.replace("/main/projects");
+      router.replace(ROUTES.PROJECTS.LIST);
     }
   }, [isLoading, error, project, router]);
+
+  useEffect(() => {
+    if (status === "loading") return;
+
+    if (status === "unauthenticated") {
+      if (authRedirectAttemptedRef.current) return;
+
+      authRedirectAttemptedRef.current = true;
+
+      if (typeof window !== "undefined") {
+        // Sadece site içi yol: sign-in sayfası dış adreslere yönlendirmeyi reddeder.
+        const callbackUrl = window.location.pathname + window.location.search;
+        const signInUrl = `/${locale}/sign-in?callbackUrl=${encodeURIComponent(callbackUrl)}`;
+        window.location.replace(signInUrl);
+      }
+
+      return;
+    }
+  }, [status, locale]);
+
+  // Davet sayfasından yeni katılımla gelindiyse (?joined=1) bilgi mesajı göster.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (new URLSearchParams(window.location.search).get("joined") === "1") {
+      setJoinSuccess(true);
+    }
+  }, []);
+
+  if (status === "unauthenticated") {
+    return (
+      <div className="flex flex-col h-screen items-center justify-center bg-background space-y-4">
+        <Spinner className="size-10 text-primary" />
+        <p className="text-sm text-muted-foreground animate-pulse">
+          {t("status.loading")}
+        </p>
+      </div>
+    );
+  }
 
   if (isLoading)
     return (
@@ -142,14 +200,25 @@ export default function ProjectDetailsPage({
       </div>
     );
 
-  // --- Tasarımdaki özel tab stili (Dark Mode Uyumlu) ---
+  // Alt çizgili sekmeler: çerçeve/dolgu yok, aktif çizgi sekmeler arasında kayar.
   const tabTriggerStyle = cn(
-    "group relative flex items-center gap-2 px-1 py-4 text-sm font-medium transition-colors outline-none",
+    "relative flex shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap px-1 py-3.5 text-sm font-medium outline-none transition-colors",
+    "rounded-none border-0 bg-transparent shadow-none",
     "text-muted-foreground hover:text-foreground",
-    "data-[state=active]:text-primary",
-    "after:absolute after:bottom-[-1px] after:left-0 after:h-[2px] after:w-full after:bg-transparent after:transition-all",
-    "data-[state=active]:after:bg-primary",
+    "data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none dark:data-[state=active]:bg-transparent dark:data-[state=active]:border-transparent",
+    "focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:rounded-md",
+    "[&_svg]:h-4 [&_svg]:w-4",
   );
+
+  const tabUnderline = (value: string) =>
+    activeTab === value ? (
+      <motion.span
+        layoutId="project-tab-underline"
+        aria-hidden
+        className="absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-foreground"
+        transition={{ type: "spring", stiffness: 500, damping: 40 }}
+      />
+    ) : null;
 
   const members = project.members || [];
   const displayMembers = members.slice(0, 3);
@@ -169,9 +238,15 @@ export default function ProjectDetailsPage({
     <main className="min-h-screen bg-background transition-colors">
       {/* HEADER */}
       <header className="px-8 pt-6 pb-0 bg-background z-20">
+        {joinSuccess && (
+          <div className="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700 dark:border-emerald-900/40 dark:bg-emerald-950/30 dark:text-emerald-300">
+            {t("joinSuccess")}
+          </div>
+        )}
+
         <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-4">
           <Link
-            href="/main/projects"
+            href={ROUTES.PROJECTS.LIST}
             className="hover:text-foreground transition-colors"
           >
             {t("nav.workspace")}
@@ -183,22 +258,13 @@ export default function ProjectDetailsPage({
         <div className="flex items-start justify-between mb-2">
           {/* SOL TARAFI: Logo, Başlık, İlerleme */}
           <div className="flex items-center gap-4">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary shadow-sm text-primary-foreground overflow-hidden">
-              {project.image ? (
-                <Image
-                  src={project.image}
-                  alt={t("header.logoAlt")}
-                  width={48}
-                  height={48}
-                  className="object-cover h-full w-full"
-                />
-              ) : (
-                <RenderIcon
-                  iconName={project.icon || "Layout"}
-                  className="h-6 w-6 text-primary-foreground"
-                />
-              )}
-            </div>
+            <ProjectAvatar
+              image={project.image}
+              icon={project.icon}
+              color={project.color}
+              name={project.projectName}
+              size="lg"
+            />
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="text-2xl font-bold text-foreground tracking-tight leading-none">
@@ -257,35 +323,42 @@ export default function ProjectDetailsPage({
         {/* TABS */}
         <div className="mt-4">
           <Tabs
-            defaultValue="backlog"
+            value={activeTab}
+            onValueChange={changeTab}
             className="flex w-full flex-col"
           >
-            <div className="border-b border-border w-full px-1">
-              <TabsList className="flex w-fit justify-start gap-8 bg-transparent p-0 h-auto rounded-none">
+            <div className="w-full overflow-x-auto border-b border-border px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              <TabsList className="flex h-auto w-max justify-start gap-6 rounded-none bg-transparent p-0 sm:gap-7">
                 <TabsTrigger value="overview" className={tabTriggerStyle}>
-                  <LayoutDashboard className="h-4 w-4 mb-0.5" />{" "}
+                  <LayoutDashboard />{" "}
                   {t("tabs.overview")}
+                  {tabUnderline("overview")}
                 </TabsTrigger>
                 <TabsTrigger value="timeline" className={tabTriggerStyle}>
-                  <CalendarDays className="h-4 w-4 mb-0.5" />{" "}
+                  <CalendarDays />{" "}
                   {t("tabs.timeline")}
+                  {tabUnderline("timeline")}
                 </TabsTrigger>
                 <TabsTrigger value="backlog" className={tabTriggerStyle}>
-                  <ListTodo className="h-4 w-4 mb-0.5" /> {t("tabs.backlog")}
+                  <ListTodo /> {t("tabs.backlog")}
                   {backlogCount > 0 && (
-                    <span className="ml-1.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-primary/10 px-1 text-[10px] font-bold text-primary">
+                    <span className="ml-1.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-muted px-1.5 text-[10px] font-semibold tabular-nums text-muted-foreground">
                       {backlogCount}
                     </span>
                   )}
+                  {tabUnderline("backlog")}
                 </TabsTrigger>
                 <TabsTrigger value="board" className={tabTriggerStyle}>
-                  <KanbanSquare className="h-4 w-4 mb-0.5" /> {t("tabs.board")}
+                  <KanbanSquare /> {t("tabs.board")}
+                  {tabUnderline("board")}
                 </TabsTrigger>
                 <TabsTrigger value="team" className={tabTriggerStyle}>
-                  <Users className="h-4 w-4 mb-0.5" /> {t("tabs.team")}
+                  <Users /> {t("tabs.team")}
+                  {tabUnderline("team")}
                 </TabsTrigger>
                 <TabsTrigger value="archive" className={tabTriggerStyle}>
-                  <Archive className="h-4 w-4 mb-0.5" /> {t("tabs.archive")}
+                  <Archive /> {t("tabs.archive")}
+                  {tabUnderline("archive")}
                 </TabsTrigger>
               </TabsList>
             </div>
@@ -329,7 +402,7 @@ export default function ProjectDetailsPage({
                       {t("views.team.description")}
                     </p>
                   </div>
-                  <TeamMembers members={members} />
+                  <TeamMembers members={members} issues={project.issues || []} />
                 </div>
               </TabsContent>
               <TabsContent value="archive" className="m-0 p-6">

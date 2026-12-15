@@ -96,7 +96,7 @@ export function IssueFilters({
     filters.label !== DEFAULT_ISSUE_FILTERS.label;
 
   return (
-    <div className="rounded-2xl border bg-card p-4 shadow-sm">
+    <div className="border-b border-border pb-4">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
         {/* Arama Input Alanı */}
         <div className="relative flex-1">

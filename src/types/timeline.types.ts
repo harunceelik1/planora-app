@@ -1,65 +1,61 @@
-// ─── Layout Constants ─────────────────────────────────────────────────────────
-export const DAY_MS   = 24 * 60 * 60 * 1000;
-export const ROW_H    = 40;   // px per lane row
-export const SPRINT_H = 48;   // px for sprint header row
-export const HEADER_H = 60;   // px for dual date header
-export const LEFT_W   = 280;  // px left label panel
-export const DAY_W    = 28;   // px per day column
+import type { Issue, Sprint } from "@/types/project";
 
-// ─── Status / Priority Styling ────────────────────────────────────────────────
-export const STATUS_STYLES: Record<string, { bar: string; dot: string; badge: string }> = {
-  DONE:        { bar: "bg-emerald-500 border-emerald-600/50",  dot: "bg-emerald-500",  badge: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300" },
-  IN_PROGRESS: { bar: "bg-blue-500 border-blue-600/50",        dot: "bg-blue-500",     badge: "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300"             },
-  CANCELLED:   { bar: "bg-slate-400 border-slate-500/50",      dot: "bg-slate-400",    badge: "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400"             },
-  TODO:        { bar: "bg-violet-500 border-violet-600/50",    dot: "bg-violet-500",   badge: "bg-violet-100 text-violet-700 dark:bg-violet-900/40 dark:text-violet-300"      },
+// ─── Layout ───────────────────────────────────────────────────────────────────
+export const DAY_MS = 24 * 60 * 60 * 1000;
+export const LEFT_W = 320; // sol görev listesi genişliği (px)
+export const ROW_H = 40; // görev satırı yüksekliği (px)
+export const GROUP_H = 36; // grup başlığı yüksekliği (px)
+export const MONTH_ROW_H = 28; // tarih başlığında ay satırı (px)
+export const DAY_ROW_H = 36; // tarih başlığında gün/hafta satırı (px)
+export const HEADER_H = MONTH_ROW_H + DAY_ROW_H;
+
+export type TimelineZoom = "2w" | "1m" | "3m";
+export type TimelineGroupBy = "sprint" | "assignee" | "status";
+
+// Gün başına piksel: yakınlaştırma seviyesine göre.
+export const ZOOM_DAY_WIDTH: Record<TimelineZoom, number> = {
+  "2w": 56,
+  "1m": 32,
+  "3m": 12,
 };
 
-export const PRIORITY_STRIPE: Record<string, string> = {
-  HIGHEST: "bg-red-500",
-  HIGH:    "bg-orange-400",
-  MEDIUM:  "bg-yellow-400",
-  LOW:     "bg-slate-400",
-  LOWEST:  "bg-slate-300",
+/** Gün sütunları bu genişlikten küçükse başlıkta günler yerine haftalar yazılır. */
+export const MIN_DAY_LABEL_WIDTH = 24;
+
+// ─── Model ────────────────────────────────────────────────────────────────────
+/**
+ * range     → başlangıç ve bitiş tarihi var
+ * dueOnly   → sadece bitiş tarihi var (tek günlük işaret)
+ * startOnly → sadece başlangıç tarihi var (tek günlük, bitişi açık)
+ */
+export type ScheduleKind = "range" | "dueOnly" | "startOnly";
+
+export type TimelineItem = {
+  issue: Issue;
+  kind: ScheduleKind;
+  startDay: number; // zaman çizelgesi başlangıcından itibaren gün
+  durationDays: number; // en az 1
+  isOverdue: boolean;
 };
 
-// ─── Types ────────────────────────────────────────────────────────────────────
-export type LanedItem = {
-  issue: {
-    id: string;
-    number: number;
-    title: string;
-    status: string;
-    priority: string;
-    dueDate?: string | Date | null;
-    assignee?: { name: string } | null;
-    sprintId?: string | null;
-    createdAt: string;
-  };
-  startDay: number;
-  endDay: number;
-  durationDays: number;
-  lane: number;
+export type TimelineGroupKind = "sprint" | "noSprint" | "assignee" | "unassigned" | "status";
+
+export type TimelineGroup = {
+  key: string;
+  kind: TimelineGroupKind;
+  /** Sprint adı veya kişi adı; diğer gruplarda arayüz çevirir. */
+  name: string | null;
+  sprint?: Sprint;
+  user?: { name: string | null; image?: string | null };
+  /** Sprint grubunda sprintin tarih aralığı. */
+  band?: { startDay: number; durationDays: number };
+  items: TimelineItem[];
 };
 
-export type SprintGroup = {
-  sprint: {
-    id: string;
-    name: string;
-    startDate?: string | null;
-    endDate?: string | null;
-  } | null;
-  label: string;
-  startDay: number;
-  endDay: number;
-  laneCount: number;
-  items: LanedItem[];
-};
-
-export type TimelineData = {
-  minDate: Date;
-  maxDate: Date;
+export type TimelineModel = {
+  start: Date;
   totalDays: number;
-  months: Array<{ label: string; startDay: number; days: number }>;
-  mondayTicks: number[];
-  groups: SprintGroup[];
+  todayDay: number;
+  groups: TimelineGroup[];
+  scheduledCount: number;
 };

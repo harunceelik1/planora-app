@@ -5,18 +5,6 @@ export type Subtask = {
   storyPoints: number;
 };
 
-export type ApiResponse<T> =
-  | { success: true; data?: T }
-  | { success: false; error: string };
-
-export type CreateIssueInput = {
-  title: string;
-  projectId: string;
-  sprintId?: string | null;
-  description?: string | null;
-  storyPoints?: number | null;
-};
-
 export type UpdateProfileInput = {
   name?: string | null;
   location?: string | null;
@@ -24,5 +12,6 @@ export type UpdateProfileInput = {
   timezone?: string | null;
   birthdate?: string | null;
   phone?: string | null;
+  bio?: string | null;
   image?: string | null;
 };

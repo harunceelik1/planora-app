@@ -7,7 +7,10 @@ import { useSession } from "next-auth/react";
 import { DragDropContext, DropResult } from "@hello-pangea/dnd";
 import { useTranslations } from "next-intl";
 import { useSWRConfig } from "swr";
+import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import CountUp from "@/components/CountUp";
+import ShinyText from "@/components/ShinyText";
 import {
   Dialog,
   DialogContent,
@@ -57,6 +60,16 @@ export default function BacklogView({
    return (currentMember?.role as "OWNER" | "ADMIN" | "MEMBER") || "MEMBER";
   })();
 
+  // Sunucu işlemi reddederse kullanıcı sebebini görsün (önceden hata sessizce yutuluyordu).
+  const notifyFailure = (
+    res: { code?: string },
+    fallbackKey: "backlogView.toast.sprintCreateFailed" | "backlogView.toast.moveFailed",
+  ) => {
+    toast.error(
+      res.code === "forbidden" ? t("backlogView.permissions.manageSprints") : t(fallbackKey),
+    );
+  };
+
   const [isMounted, setIsMounted] = useState(false);
   const [issues, setIssues] = useState<Issue[]>(initialIssues || []);
   const [selectedIssue, setSelectedIssue] = useState<Issue | null>(null);
@@ -70,7 +83,15 @@ export default function BacklogView({
   const [confirmSprint, setConfirmSprint] = useState<Sprint | null>(null);
 
   const sprints = project.sprints || [];
-  const activeSprints = sprints.filter((sprint) => sprint.status !== "COMPLETED");
+  // Önce aktif sprintler, sonra planlananlar (kendi aralarında oluşturulma sırası korunur).
+  const activeSprints = sprints
+    .filter((sprint) => sprint.status !== "COMPLETED")
+    .sort((a, b) => Number(b.status === "ACTIVE") - Number(a.status === "ACTIVE"));
+  const canManage = currentUserRole !== "MEMBER";
+  const activeCount = activeSprints.filter((s) => s.status === "ACTIVE").length;
+  const plannedCount = activeSprints.length - activeCount;
+  const backlogAll = issues.filter((issue) => !issue.sprintId);
+  const backlogPoints = backlogAll.reduce((sum, issue) => sum + (issue.storyPoints ?? 0), 0);
   const projectApiKey = `/api/project/${project.id}`;
   const filteredIssues = filterIssues(issues, filters);
   const backlogIssues = filteredIssues.filter((issue) => !issue.sprintId);
@@ -120,7 +141,8 @@ export default function BacklogView({
     if (destination.droppableId !== source.droppableId) {
       setIsUpdating(true);
       try {
-        await moveIssueToSprint(draggableId, targetSprintId);
+        const res = await moveIssueToSprint(draggableId, targetSprintId);
+        if (!res.success) notifyFailure(res, "backlogView.toast.moveFailed");
         await mutate(projectApiKey);
       } catch (error) {
         console.error("Kart taşınırken hata oluştu:", error);
@@ -144,7 +166,8 @@ export default function BacklogView({
       ),
     );
     try {
-      await moveIssueToSprint(issueId, targetSprintId);
+      const res = await moveIssueToSprint(issueId, targetSprintId);
+      if (!res.success) notifyFailure(res, "backlogView.toast.moveFailed");
       await mutate(projectApiKey);
     } catch {
       await mutate(projectApiKey);
@@ -157,7 +180,15 @@ export default function BacklogView({
     setCreatingSprint(true);
     try {
       const res = await createSprint(project.id);
-      if (res.success) await mutate(projectApiKey);
+      if (res.success && res.data) {
+        toast.success(t("backlogView.toast.sprintCreated", { name: res.data.name }));
+        await mutate(projectApiKey);
+      } else {
+        notifyFailure(res, "backlogView.toast.sprintCreateFailed");
+      }
+    } catch (error) {
+      console.error("Sprint create error:", error);
+      toast.error(t("backlogView.toast.sprintCreateFailed"));
     } finally {
       setCreatingSprint(false);
     }
@@ -210,7 +241,7 @@ export default function BacklogView({
   if (!isMounted) return null;
 
   return (
-    <div className="flex flex-col gap-8 w-full h-full p-6 bg-transparent overflow-y-auto">
+    <div className="flex flex-col gap-12 w-full h-full p-4 sm:p-6 bg-transparent overflow-y-auto">
       <IssueFilters
         filters={filters}
         onChange={setFilters}
@@ -219,9 +250,39 @@ export default function BacklogView({
         resultCount={filteredIssues.length}
       />
 
+      {/* ── Genel durum şeridi: kutusuz, sayılar + sprint oluştur ── */}
+      <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4 border-b border-border/60 pb-5">
+        <dl className="flex flex-wrap gap-x-10 gap-y-3">
+          {[
+            { label: t("backlogView.overview.active"), value: activeCount },
+            { label: t("backlogView.overview.planned"), value: plannedCount },
+            { label: t("backlogView.overview.backlogTasks"), value: backlogAll.length },
+            { label: t("backlogView.overview.backlogPoints"), value: backlogPoints },
+          ].map((stat) => (
+            <div key={stat.label} className="flex flex-col gap-0.5">
+              <dd className="order-1 text-2xl font-semibold tabular-nums tracking-tight">
+                <CountUp to={stat.value} duration={0.8} trigger="load" />
+              </dd>
+              <dt className="order-2 text-xs text-muted-foreground">{stat.label}</dt>
+            </div>
+          ))}
+        </dl>
+
+        {canManage ? (
+          <Button size="sm" variant="outline" onClick={handleCreateSprint} disabled={creatingSprint} className="h-8 gap-1.5">
+            <Plus className="h-3.5 w-3.5" />
+            {creatingSprint ? (
+              <ShinyText text={t("backlogView.noSprints.creating")} speed={2.5} />
+            ) : (
+              t("backlogView.noSprints.createButton")
+            )}
+          </Button>
+        ) : null}
+      </div>
+
       <DragDropContext onDragEnd={onDragEnd}>
         {activeSprints.length > 0 && (
-          <div className="flex flex-col gap-6">
+          <div className="flex flex-col gap-10">
             {activeSprints.map((sprint) => (
               <SprintGroup
                 key={sprint.id}
@@ -246,8 +307,6 @@ export default function BacklogView({
           issues={backlogIssues}
           project={project}
           sprints={sprints}
-          creatingSprint={creatingSprint}
-          onCreateSprint={handleCreateSprint}
           onSelectIssue={setSelectedIssue}
           onMoveIssue={handleMoveToSprint}
           currentUserRole={currentUserRole}

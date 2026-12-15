@@ -5,7 +5,13 @@ import { Prisma } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth-options";
-import { createIssueActivity } from "@/actions/issue-activity";
+import { createIssueActivity } from "@/lib/issue-activity";
+import { updateIssueDataSchema } from "@/lib/validation";
+import {
+  getProjectMembership,
+  getSessionUserId,
+  publicUserSelect,
+} from "@/lib/project-access";
 
 export async function updateIssueAssignee(
   issueId: string,
@@ -43,6 +49,11 @@ export async function updateIssueAssignee(
     });
 
     if (!before) return { error: "Görev bulunamadı" };
+    // Görev başka projeye ait olamaz ve atanan kişi o projenin üyesi olmalı.
+    if (before.projectId !== projectId) return { error: "Görev bulunamadı" };
+    if (assigneeId && !(await getProjectMembership(projectId, assigneeId))) {
+      return { error: "Atanan kişi projenin üyesi değil" };
+    }
 
     const updated = await db.issue.update({
       where: { id: issueId },
@@ -77,18 +88,24 @@ export async function updateIssueAssignee(
   }
 }
 
-export async function updateIssueData(
-  issueId: string,
-  data: {
-    description?: string;
-    dueDate?: string | null;
-    status?: string;
-    priority?: string;
-    storyPoints?: number;
-    labels?: string[];
-  },
-) {
+export type UpdateIssueDataInput = {
+  description?: string;
+  startDate?: string | null;
+  dueDate?: string | null;
+  status?: string;
+  priority?: string;
+  storyPoints?: number | null;
+  labels?: string[];
+};
+
+export async function updateIssueData(issueId: string, input: UpdateIssueDataInput) {
   try {
+    const parsed = updateIssueDataSchema.safeParse(input);
+    if (!parsed.success) {
+      return { success: false, error: "Geçersiz veri", code: "invalid" as const };
+    }
+    const data = parsed.data;
+
     // ✅ Yetki kontrolü: Kullanıcı ve session kontrol
     const session = await getServerSession(authOptions);
     if (!session?.user?.id) {
@@ -102,6 +119,7 @@ export async function updateIssueData(
         projectId: true,
         assigneeId: true,
         status: true,
+        startDate: true,
         dueDate: true,
         sprintId: true,
         priority: true,
@@ -132,10 +150,20 @@ export async function updateIssueData(
       return { error: "Sadece size atanan görevleri güncelleyebilirsiniz" };
     }
 
-    const updatePayload: Prisma.IssueUpdateInput = { ...data } as Prisma.IssueUpdateInput;
+    const { startDate, dueDate, ...rest } = data;
+    const updatePayload: Prisma.IssueUpdateInput = { ...rest };
+    if (startDate !== undefined) {
+      updatePayload.startDate = startDate ? new Date(startDate) : null;
+    }
+    if (dueDate !== undefined) {
+      updatePayload.dueDate = dueDate ? new Date(dueDate) : null;
+    }
 
-    if (data.dueDate !== undefined) {
-      updatePayload.dueDate = data.dueDate ? new Date(data.dueDate) : null;
+    // Başlangıç, bitişten sonra olamaz (güncellenmeyen alan için mevcut değer kullanılır).
+    const nextStart = startDate !== undefined ? (startDate ? new Date(startDate) : null) : issue.startDate;
+    const nextDue = dueDate !== undefined ? (dueDate ? new Date(dueDate) : null) : issue.dueDate;
+    if (nextStart && nextDue && nextStart.getTime() > nextDue.getTime()) {
+      return { success: false, error: "Başlangıç tarihi bitiş tarihinden sonra olamaz", code: "startAfterDue" as const };
     }
 
     const updatedIssue = await db.issue.update({
@@ -154,6 +182,7 @@ export async function updateIssueData(
           before: {
             assigneeId: issue.assigneeId ?? null,
             status: issue.status,
+            startDate: issue.startDate ? issue.startDate.toISOString() : null,
             dueDate: issue.dueDate ? issue.dueDate.toISOString() : null,
             sprintId: issue.sprintId ?? null,
             priority: issue.priority,
@@ -184,12 +213,22 @@ export async function updateIssueData(
   }
 }
 
-export async function createComment(
-  issueId: string,
-  content: string,
-  userId: string,
-) {
+export async function createComment(issueId: string, content: string) {
   try {
+    // Yorumu yazan kişi her zaman oturumdaki kullanıcıdır; istemciden gelmez.
+    const userId = await getSessionUserId();
+    if (!userId) return { success: false, error: "Yetkisiz işlem" };
+
+    if (!content?.trim()) return { success: false, error: "Yorum boş olamaz." };
+
+    const issue = await db.issue.findUnique({
+      where: { id: issueId },
+      select: { projectId: true },
+    });
+    if (!issue || !(await getProjectMembership(issue.projectId, userId))) {
+      return { success: false, error: "Görev bulunamadı." };
+    }
+
     const comment = await db.comment.create({
       data: {
         content: content,
@@ -197,8 +236,8 @@ export async function createComment(
         userId: userId,
       },
       include: {
-        user: true,
-        issue: true, // 🚀 Issue bilgisini de dahil et ki projectId'ye ulaşalım
+        user: { select: publicUserSelect },
+        issue: { select: { projectId: true } },
       },
     });
 
@@ -231,19 +270,28 @@ export async function createComment(
 
 export async function deleteIssue(issueId: string) {
   try {
+    const userId = await getSessionUserId();
+    if (!userId) return { success: false, error: "Yetkisiz işlem" };
+
     const issue = await db.issue.findUnique({
       where: { id: issueId },
-      select: { projectId: true },
+      select: { projectId: true, reporterId: true },
     });
 
-    if (!issue) {
+    const membership = issue ? await getProjectMembership(issue.projectId, userId) : null;
+    if (!issue || !membership) {
       return { success: false, error: "Gorev bulunamadi." };
     }
+    // Yönetici/sahip her görevi silebilir; üye yalnızca kendi oluşturduğu görevi.
+    if (membership.role === "MEMBER" && issue.reporterId !== userId) {
+      return { success: false, error: "Yalnızca kendi oluşturduğunuz görevleri silebilirsiniz." };
+    }
 
-    // Note: activity for deletion is not created here because deletion cascades would remove issue-bound activities.
-    await db.issue.delete({
-      where: { id: issueId },
-    });
+    // IssueActivity tablosunda RESTRICT kısıtı varsa görev silmeyi engellemesin.
+    await db.$transaction([
+      db.issueActivity.deleteMany({ where: { issueId } }),
+      db.issue.delete({ where: { id: issueId } }),
+    ]);
 
     await db.project.update({
       where: { id: issue.projectId },

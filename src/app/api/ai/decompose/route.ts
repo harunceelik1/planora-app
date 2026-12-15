@@ -7,38 +7,16 @@ import { GoogleGenerativeAI } from "@google/generative-ai";
 import type { Session } from "next-auth";
 import type { Subtask } from "@/types/shared";
 
-type Body = {
-  title: string;
-  projectId: string;
-  sprintId?: string | null;
-  locale?: string | null;
-};
+import { checkRateLimit } from "@/lib/rateLimiter";
+import { decomposeBodySchema, parseSafe } from "@/lib/validation";
+import { getProjectMembership, isSprintInProject } from "@/lib/project-access";
 
 // ─── In-memory cache (aynı title için tekrar AI çağrısı yapılmaz) ───────────
 const subtaskCache = new Map<string, { tasks: Subtask[]; expiresAt: number }>();
 
-// Simple in-memory rate limiters (production: use Redis/Upstash)
-const USER_RATE_LIMIT = { points: 6, windowMs: 60 * 1000 }; // 6 requests per minute
-const IP_RATE_LIMIT = { points: 20, windowMs: 60 * 60 * 1000 }; // 20 requests per hour per IP
-
-const userRateMap = new Map<string, { count: number; reset: number }>();
-const ipRateMap = new Map<string, { count: number; reset: number }>();
-
-import { checkRateLimit } from "@/lib/rateLimiter";
-import { decomposeBodySchema, parseSafe } from "@/lib/validation";
-
-// Note: For production use prefer `zod` schemas. To avoid adding the dependency here,
-// we run a small runtime validation helper.
-function validateBody(raw: any) {
-  if (!raw || typeof raw !== "object") return { ok: false, reason: "Invalid body" };
-  const title = raw.title;
-  const projectId = raw.projectId;
-  const sprintId = raw.sprintId ?? null;
-  const locale = raw.locale ?? null;
-  if (typeof title !== "string" || title.trim().length === 0) return { ok: false, reason: "Invalid title" };
-  if (typeof projectId !== "string" || projectId.trim().length === 0) return { ok: false, reason: "Invalid projectId" };
-  return { ok: true, data: { title: title.trim(), projectId: projectId.trim(), sprintId, locale } };
-}
+// Rate limit ayarları (Upstash varsa Redis, yoksa bellek — bkz. lib/rateLimiter)
+const USER_RATE_LIMIT = { points: 6, windowMs: 60 * 1000 }; // kullanıcı başına dakikada 6
+const IP_RATE_LIMIT = { points: 20, windowMs: 60 * 60 * 1000 }; // IP başına saatte 20
 
 function getCachedSubtasks(title: string): Subtask[] | null {
   const key = title.toLowerCase().trim();
@@ -124,11 +102,15 @@ export async function POST(req: Request) {
     db.user.findUnique({ where: { email: session.user.email } }),
   ]);
 
-  if (!projectExists || !user) {
+  if (!projectExists || !user || !(await getProjectMembership(projectId, user.id))) {
     return NextResponse.json(
       { error: "Project or User not found" },
       { status: 404 }
     );
+  }
+
+  if (!(await isSprintInProject(sprintId, projectId))) {
+    return NextResponse.json({ error: "Sprint not found" }, { status: 404 });
   }
 
   // 4. AI ile alt görev üretimi
