@@ -1,14 +1,20 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "react-toastify";
 import { signIn } from "next-auth/react";
-import { useTranslations } from "next-intl"; // 👈 1. Import
+import { useLocale, useTranslations } from "next-intl";
 import { ROUTES } from "@/constants/routest";
+import { safeCallbackUrl, withCallbackUrl } from "@/lib/callback-url";
+import { isValidRegisterPassword } from "@/lib/validation";
 
 export const useAuthForm = (type: "signin" | "signup") => {
   const router = useRouter();
+  const locale = useLocale();
+  const rawCallbackUrl = useSearchParams().get("callbackUrl");
+  // Özel bir dönüş adresi yoksa girişten sonra kullanıcının projelerine (ana panel) gidilir.
+  const callbackUrl = safeCallbackUrl(rawCallbackUrl, `/${locale}${ROUTES.MAIN}`);
   const t = useTranslations("Auth.Form"); // 👈 2. Hook'u başlattık
 
   const isSignIn = type === "signin";
@@ -19,14 +25,12 @@ export const useAuthForm = (type: "signin" | "signup") => {
   const [loading, setLoading] = useState(false);
   const [passwordError, setPasswordError] = useState("");
 
-  const passwordRegex = /^(?=.*[A-Z])(?=.*\d)[A-Za-z\d]{6,}$/;
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
     setLoading(true);
 
-    if (!isSignIn && !passwordRegex.test(password)) {
+    if (!isSignIn && !isValidRegisterPassword(password)) {
       // 👇 Çeviri: Şifre kuralı hatası
       setPasswordError(t("validation.password"));
       setLoading(false);
@@ -43,7 +47,7 @@ export const useAuthForm = (type: "signin" | "signup") => {
           email,
           password,
           redirect: false,
-          callbackUrl: "/",
+          callbackUrl,
         });
 
         if (res?.error) {
@@ -59,7 +63,7 @@ export const useAuthForm = (type: "signin" | "signup") => {
         }
 
         toast.success(t("success.signIn")); // 👇 Çeviri: Giriş Başarılı
-        router.push("/");
+        router.push(callbackUrl);
         router.refresh();
         return;
       }
@@ -70,7 +74,7 @@ export const useAuthForm = (type: "signin" | "signup") => {
       const response = await fetch("/api/user", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, password }),
+        body: JSON.stringify({ name, email, password, locale }),
       });
 
       const data = await response.json();
@@ -83,7 +87,7 @@ export const useAuthForm = (type: "signin" | "signup") => {
         return;
       }
       toast.success(t("success.signUp"));
-      router.push(ROUTES.NEW_VERIFICATION(email));
+      router.push(withCallbackUrl(ROUTES.NEW_VERIFICATION(email), rawCallbackUrl));
 
       router.refresh();
     } catch (err: unknown) {

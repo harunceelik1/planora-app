@@ -20,8 +20,9 @@ import {
   InputOTPGroup,
   InputOTPSlot,
 } from "@/components/ui/input-otp";
-import { Label } from "@/components/ui/label"; // 👈 Radix yerine doğrudan Shadcn etiketini kullanmak uyumu artırır
+import { Label } from "@/components/ui/label"; 
 import { ROUTES } from "@/constants/routest";
+import { withCallbackUrl } from "@/lib/callback-url";
 
 export const NewVerificationForm = () => {
   const t = useTranslations("Auth.Verification");
@@ -44,11 +45,12 @@ export const NewVerificationForm = () => {
   }, [timeLeft]);
 
   const onSubmit = async (value: string) => {
+    if (!email) return toast.error(t("errors.noEmail"));
     setLoading(true);
     try {
       const response = await fetch("/api/auth/new-verification", {
         method: "POST",
-        body: JSON.stringify({ token: value }),
+        body: JSON.stringify({ email, token: value }),
         headers: { "Content-Type": "application/json" },
       });
       const data = await response.json();
@@ -58,7 +60,7 @@ export const NewVerificationForm = () => {
         setCode("");
       } else {
         toast.success(t("success"));
-        router.push(ROUTES.SIGN_IN);
+        router.push(withCallbackUrl(ROUTES.SIGN_IN, searchParams.get("callbackUrl")));
       }
     } catch {
       toast.error(t("errors.generic"));

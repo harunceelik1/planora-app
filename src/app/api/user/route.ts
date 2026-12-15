@@ -7,49 +7,49 @@ import { authOptions } from "@/lib/auth-options";
 
 import { generateVerificationToken } from "@/lib/tokens";
 import { sendVerificationEmail } from "@/lib/mail";
-import { parseSafe, registerSchema } from "@/lib/validation";
+import { isValidRegisterPassword, parseSafe, registerSchema } from "@/lib/validation";
+
+function maskEmail(email: string | null) {
+  if (!email) return null;
+  const [local, domain] = email.split("@");
+  if (!domain) return null;
+  return `${local.slice(0, 1)}***@${domain}`;
+}
 
 export async function GET(request: Request) {
   try {
     const session = await getServerSession(authOptions);
     const currentUserId = session?.user?.id;
-    const { searchParams } = new URL(request.url);
-    const query = searchParams.get("q");
-    let users;
-
-    // Query kontrolü
-    if (query && query.trim().length > 0) {
-      const cleanQuery = query.trim();
-      users = await db.user.findMany({
-        where: {
-          OR: [
-            { name: { contains: cleanQuery, mode: "insensitive" } },
-            { email: { contains: cleanQuery, mode: "insensitive" } },
-          ],
-          NOT: {
-            id: currentUserId,
-          },
-        },
-        select: {
-          id: true,
-          email: true,
-          name: true,
-          image: true,
-        },
-        take: 5,
-      });
-    } else {
-      users = await db.user.findMany({
-        select: {
-          id: true,
-          email: true,
-          name: true,
-          image: true,
-        },
-        orderBy: { id: "desc" },
-        take: 5,
-      });
+    if (!currentUserId) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+    const { searchParams } = new URL(request.url);
+    const query = (searchParams.get("q") ?? "").trim();
+
+    // Kullanıcı listesi dışarıya açılmaz: en az 2 karakterlik bir arama gerekir.
+    if (query.length < 2) {
+      return NextResponse.json([]);
+    }
+
+    const found = await db.user.findMany({
+      where: {
+        // Silinmiş (anonimleştirilmiş) hesaplar e-postasız kalır; aramada çıkmaz.
+        email: { not: null },
+        OR: [
+          { name: { contains: query, mode: "insensitive" } },
+          { email: { equals: query, mode: "insensitive" } },
+        ],
+        NOT: { id: currentUserId },
+      },
+      select: { id: true, email: true, name: true, image: true },
+      take: 5,
+    });
+
+    // E-posta yalnızca tam adres yazılarak bulunduysa görünür; isim aramasında maskelenir.
+    const users = found.map((u) => ({
+      ...u,
+      email: u.email && u.email.toLowerCase() === query.toLowerCase() ? u.email : maskEmail(u.email),
+    }));
 
     return NextResponse.json(users);
   } catch (error) {
@@ -62,17 +62,21 @@ export async function GET(request: Request) {
 }
 
 export async function POST(req: Request) {
-  console.log("🚀 1. REGISTER API BAŞLADI"); // LOG 1
 
   try {
     const raw = await req.json();
     const parsed = parseSafe(registerSchema, raw);
-    if (!parsed.ok) return NextResponse.json({ error: "Invalid body", details: parsed.error }, { status: 400 });
-    const { name, email, password } = parsed.data;
+    if (!parsed.ok) {
+      const weak = typeof raw?.password === "string" && !isValidRegisterPassword(raw.password);
+      return NextResponse.json(
+        { error: weak ? "Şifre en az 6 karakter olmalı; 1 büyük harf, 1 küçük harf ve 1 rakam içermeli." : "Invalid body", details: parsed.error },
+        { status: 400 },
+      );
+    }
+    const { name, email, password, locale } = parsed.data;
 
     const existingUser = await db.user.findUnique({ where: { email } });
     if (existingUser) {
-      console.log("❌ Kullanıcı zaten var:", email);
       return NextResponse.json(
         { error: "Bu email zaten kayıtlı" },
         { status: 409 }
@@ -81,7 +85,6 @@ export async function POST(req: Request) {
 
     // Kullanıcı Oluşturma
     const hashedPassword = await bcrypt.hash(password, 10);
-    console.log("🛠️ 2. Kullanıcı veritabanına yazılıyor...");
 
     const newUser = await db.user.create({
       data: {
@@ -90,35 +93,27 @@ export async function POST(req: Request) {
         name,
         image: "",
         emailVerified: null,
+        ...(locale && { locale }),
       } as Prisma.UserUncheckedCreateInput,
     });
-    console.log("✅ 3. Kullanıcı oluşturuldu ID:", newUser.id);
 
     // Token Oluşturma
-    console.log("🛠️ 4. Token üretiliyor...");
     const verificationToken = await generateVerificationToken(email);
-    console.log("✅ 5. Token hazır:", verificationToken.token);
 
     // Mail Gönderme
-    console.log("📧 6. Resend'e mail emri veriliyor...");
-    const mailResult = await sendVerificationEmail(
+    // Gönderim hatası sendVerificationEmail içinde loglanır; kullanıcı "kodu tekrar gönder" ile yeniden isteyebilir.
+    await sendVerificationEmail(
       verificationToken.email,
-      verificationToken.token
+      verificationToken.token,
+      newUser.locale,
     );
-
-    // Mail sonucunu kontrol et
-    if (mailResult.error) {
-      console.error("❌ 7. MAIL GİTMEDİ HATASI:", mailResult.error);
-    } else {
-      console.log("✅ 7. MAIL BAŞARIYLA GÖNDERİLDİ:", mailResult.data);
-    }
 
     return NextResponse.json({
       user: { id: newUser.id, email: newUser.email, name: newUser.name },
       message: "Kayıt başarılı, doğrulama maili gönderildi.", // Frontend bunu yakalamalı
     });
   } catch (error) {
-    console.error("💥 8. PATLADI (EN BÜYÜK HATA):", error);
+    console.error("Kayıt hatası:", error);
     return NextResponse.json(
       { error: "Sunucu hatası oluştu" },
       { status: 500 }

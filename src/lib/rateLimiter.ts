@@ -40,3 +40,8 @@ export async function checkRateLimit(key: string, points: number, windowMs: numb
 }
 
 export default { checkRateLimit };
+
+/** Başarılı işlemden sonra sayacı sıfırlar (yalnızca bellek içi sayaçlar için). */
+export function resetRateLimit(key: string) {
+  inMemoryMap.delete(key);
+}

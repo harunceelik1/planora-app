@@ -2,17 +2,36 @@
 
 import { NextResponse } from "next/server";
 import { db } from "@/lib/prisma";
+import { checkRateLimit } from "@/lib/rateLimiter";
+import { getClientIp } from "@/lib/request";
+import { newVerificationSchema, parseSafe } from "@/lib/validation";
+
+// 6 haneli kod deneme yanılmaya karşı korunmalı: e-posta başına 15 dakikada 5 deneme.
+const EMAIL_LIMIT = { points: 5, windowMs: 15 * 60 * 1000 };
+const IP_LIMIT = { points: 30, windowMs: 60 * 60 * 1000 };
 
 export async function POST(req: Request) {
   try {
     const raw = await req.json();
-    const parsed = await import("@/lib/validation").then((m) => m.parseSafe(m.newVerificationSchema, raw));
-    if (!parsed.ok) return NextResponse.json({ error: "Invalid body", details: parsed.error }, { status: 400 });
+    const parsed = parseSafe(newVerificationSchema, raw);
+    if (!parsed.ok) return NextResponse.json({ error: "Geçersiz veya hatalı kod." }, { status: 400 });
+    const email = parsed.data.email.toLowerCase();
     const { token } = parsed.data;
 
-    // 1. Token veritabanında var mı?
+    const [ipCheck, emailCheck] = await Promise.all([
+      checkRateLimit(`verify:ip:${getClientIp(req)}`, IP_LIMIT.points, IP_LIMIT.windowMs),
+      checkRateLimit(`verify:email:${email}`, EMAIL_LIMIT.points, EMAIL_LIMIT.windowMs),
+    ]);
+    if (ipCheck.limited || emailCheck.limited) {
+      return NextResponse.json(
+        { error: "Çok fazla deneme yaptınız. Lütfen daha sonra tekrar deneyin." },
+        { status: 429 },
+      );
+    }
+
+    // 1. Kod, bu e-postaya ait olmalı
     const existingToken = await db.verificationToken.findFirst({
-      where: { token: token }, // Eşleşen kodu bul
+      where: { email: { equals: email, mode: "insensitive" }, token },
     });
 
     if (!existingToken) {
@@ -23,8 +42,7 @@ export async function POST(req: Request) {
     }
 
     // 2. Süresi dolmuş mu?
-    const hasExpired = new Date(existingToken.expires) < new Date();
-    if (hasExpired) {
+    if (new Date(existingToken.expires) < new Date()) {
       return NextResponse.json(
         { error: "Kodun süresi dolmuş." },
         { status: 400 }
@@ -43,23 +61,20 @@ export async function POST(req: Request) {
       );
     }
 
-    // 4. Kullanıcıyı onayla (Verification Tarihini Güncelle)
-    await db.user.update({
-      where: { id: existingUser.id },
-      data: {
-        emailVerified: new Date(), // Şu anki tarihi bas
-        email: existingToken.email, // (Opsiyonel: Email değişikliği için güvenlik)
-      },
-    });
-
-    // 5. Tokenı sil (Bir daha kullanılmasın)
-    await db.verificationToken.delete({
-      where: { id: existingToken.id },
-    });
+    // 4. Kullanıcıyı onayla ve kodu sil (bir daha kullanılmasın)
+    await db.$transaction([
+      db.user.update({
+        where: { id: existingUser.id },
+        data: { emailVerified: new Date() },
+      }),
+      db.verificationToken.delete({
+        where: { id: existingToken.id },
+      }),
+    ]);
 
     return NextResponse.json({ success: "E-posta başarıyla doğrulandı!" });
   } catch (error) {
-    console.log(error);
+    console.error("E-posta doğrulama hatası:", error);
     return NextResponse.json({ error: "Sunucu hatası." }, { status: 500 });
   }
 }
