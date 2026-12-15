@@ -1,0 +1,1 @@
+ALTER TABLE "ProjectInvite" ADD COLUMN "role" "Role" NOT NULL DEFAULT 'MEMBER';

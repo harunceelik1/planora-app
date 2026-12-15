@@ -4,7 +4,8 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL") // migration için doğrudan (havuzsuz) bağlantı
 }
 
 model User {
@@ -17,11 +18,16 @@ model User {
   accounts      Account[]
   sessions      Session[]
 
-  location  String?
-  jobTitle  String?
-  timezone  String?   @default("UTC+3") // Zaman dilimi çok kritik!
-  birthdate DateTime?
-  phone     String?
+  location       String?
+  jobTitle       String?
+  timezone       String?   @default("UTC+3") // Zaman dilimi çok kritik!
+  birthdate      DateTime?
+  phone          String?
+  bio            String? // Kısa "hakkımda" metni
+  emailReminders Boolean   @default(true) // Görev hatırlatma e-postaları açık mı
+  locale         String    @default("tr") // Bildirim ve e-posta dili ("tr" | "en")
+  // Şifre değişince artırılır; eski sürümü taşıyan tüm oturumlar (JWT) geçersiz olur.
+  sessionVersion Int       @default(0)
 
   // --- İlişkiler ---
   createdProjects  Project[]         @relation("CreatedProjects") // Sahibi olduğu projeler
@@ -32,6 +38,8 @@ model User {
   favoriteProjects FavoriteProject[]
   notifications    Notification[]
   issueActivities  IssueActivity[]
+  createdInvites   ProjectInvite[]
+  userSessions     UserSession[]
 }
 
 model Account {
@@ -70,8 +78,6 @@ model VerificationToken {
   @@unique([email, token])
 }
 
-
-
 model Project {
   id          String   @id @default(cuid())
   projectName String
@@ -94,9 +100,11 @@ model Project {
   // Projedeki tüm görevler
   issues     Issue[]
 
-  sprints     Sprint[]
-  favoritedBy FavoriteProject[]
+  sprints         Sprint[]
+  favoritedBy     FavoriteProject[]
   issueActivities IssueActivity[]
+  invites         ProjectInvite[]
+
 }
 
 model ProjectMember {
@@ -112,6 +120,7 @@ model ProjectMember {
 
   // Bir kullanıcı bir projeye sadece bir kez üye olabilir
   @@unique([userId, projectId])
+  @@index([projectId])
 }
 
 model FavoriteProject {
@@ -138,10 +147,11 @@ model Issue {
   order       Float         @default(0) // Sıralama için
 
   // 👇 YENİ EKLENENLER: Arayüzdeki yeni alanlar için
+  startDate   DateTime? // Başlangıç tarihi (zaman çizelgesi için, opsiyonel)
   dueDate     DateTime? // Bitiş tarihi (Opsiyonel)
   storyPoints Int? // Story Points / Puanlama (Opsiyonel)
 
-  comments Comment[] // İlişki
+  comments      Comment[] // İlişki
   notifications Notification[]
 
   number Int // Proje içindeki benzersiz görev numarası
@@ -165,6 +175,8 @@ model Issue {
   activities IssueActivity[]
 
   @@unique([projectId, number])
+  @@index([sprintId])
+  @@index([assigneeId])
 }
 
 model Sprint {
@@ -182,6 +194,8 @@ model Sprint {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  @@index([projectId])
 }
 
 // Sprint durumları
@@ -209,20 +223,22 @@ model Comment {
 
   userId String
   user   User   @relation(fields: [userId], references: [id])
+
+  @@index([issueId])
 }
 
 // --- Activity log for issue-level events ---
 model IssueActivity {
-  id         String             @id @default(cuid())
-  issueId    String
-  issue      Issue              @relation(fields: [issueId], references: [id])
-  projectId  String
-  project    Project            @relation(fields: [projectId], references: [id])
-  userId     String
-  user       User               @relation(fields: [userId], references: [id])
-  type       IssueActivityType
-  data       Json?
-  createdAt  DateTime           @default(now())
+  id        String            @id @default(cuid())
+  issueId   String
+  issue     Issue             @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  projectId String
+  project   Project           @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User              @relation(fields: [userId], references: [id])
+  type      IssueActivityType
+  data      Json?
+  createdAt DateTime          @default(now())
 
   @@index([issueId])
   @@index([projectId])
@@ -259,6 +275,8 @@ model Notification {
   issue   Issue?  @relation(fields: [issueId], references: [id], onDelete: Cascade)
 
   @@unique([userId, issueId, type])
+  @@index([userId, isRead, createdAt])
+  @@index([issueId])
 }
 
 // Bir görevin durumu (Kanban board için)
@@ -282,4 +300,35 @@ enum NotificationType {
   DUE_TOMORROW
   DUE_TODAY
   OVERDUE
+}
+
+// Süreli davet linkleri. Linkteki ham anahtar saklanmaz, sadece SHA-256 özeti tutulur.
+model ProjectInvite {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+  role      Role      @default(MEMBER) // Linkle katılanın alacağı rol (ADMIN ya da MEMBER)
+
+  projectId String
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  createdById String
+  createdBy   User   @relation(fields: [createdById], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+}
+
+// Açık oturumlar (cihazlar). JWT içindeki `sid` bu kayda bağlıdır; kayıt silinirse oturum geçersiz olur.
+model UserSession {
+  id         String   @id @default(cuid())
+  userId     String
+  userAgent  String?
+  ip         String?
+  createdAt  DateTime @default(now())
+  lastActive DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
